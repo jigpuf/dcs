@@ -16,6 +16,7 @@ import Build from "./build.js";
 import Cars from "./cars.js";
 
 import Links from "./links.js";
+import Media from "./media.js";
 
 const MainSection = (props) => {
   const activeTab = props.activeTab; //from App.js
@@ -46,6 +47,7 @@ The  active Tab is set  by the props brought in from the parrent App component. 
       {activeTab === "cars" && <Cars />}
 
       {activeTab === "links" && <Links />}
+      {activeTab === "Media" && <Media />}
     </div>
   );
 };
