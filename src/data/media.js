@@ -117,6 +117,49 @@ export default [
     //website:"",
     slug: "The Excellent Labore-How To Wire A Main Electrical Panel",
   },
+  ///////////////////////// Ryan Montgomery. /////////////////
+
+  {
+    author: "Ryan Montgomery",
+    title: "DISCOVER YOUR DIGITAL FOOTPRINT",
+    description: "",
+    tags: [""],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/PPqUr7VovL8?si=OMPLFXdGDt5MR9cE",
+    videoURL: "https://youtu.be/PPqUr7VovL8?si=OMPLFXdGDt5MR9cE",
+    //textURL: "",
+    //website:"",
+    slug: "Ryan Montgomery-DISCOVER YOUR DIGITAL FOOTPRINT",
+  },
+
+  ///////////////////////// Man about tools /////////////////
+  {
+    author: "Man about tools",
+    title: "Install an Attic Ladder and Insulate a Shop",
+    description: "",
+    tags: [""],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/kmPzWFoMYBM?si=0D9P9HcD1inO1rPn",
+    videoURL: "https://youtu.be/kmPzWFoMYBM?si=0D9P9HcD1inO1rPn",
+    //textURL: "",
+    //website:"",
+    slug: "Man about tools-Install an Attic Ladder and Insulate a Shop",
+  },
+
+  ////////////////////////// Electrician U ////////////////
+
+  {
+    author: "Electrician U",
+    title: "How To Bend EMT Conduit/Tubing",
+    description: "",
+    tags: [""],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/5L5Kujr98Cg?si=j_EjHXpu8ERrMhnw",
+    videoURL: "https://youtu.be/5L5Kujr98Cg?si=j_EjHXpu8ERrMhnw",
+    //textURL: "",
+    //website:"",
+    slug: "Electrician U-How To Bend EMT Conduit/Tubing",
+  },
 ];
 
 /*
