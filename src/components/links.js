@@ -196,6 +196,11 @@ const Links = () => {
       purpose: "Cad and 3d designs",
       url: "https://www.thingiverse.com/",
     },
+    {
+      name: "Method Editor",
+      purpose: "SVG Editor",
+      url: "https://editor.method.ac/",
+    },
   ];
 
   return (

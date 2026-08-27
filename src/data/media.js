@@ -39,6 +39,18 @@ export default [
     website: "https://www.techingredients.com/",
     slug: "Tech Ingredients-Turning a $150 AC Into a Super-Efficient Geothermal Unit!",
   },
+  {
+    author: "Tech Ingredients",
+    title: "World's Second Best Speakers!",
+    description: "",
+    tags: ["speaker"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/EEh01PX-q9I?si=bYyTR3ogJw_GqouM",
+    videoURL: "https://youtu.be/EEh01PX-q9I?si=bYyTR3ogJw_GqouM",
+    //textURL: "",
+    website: "https://www.techingredients.com/",
+    slug: "Tech Ingredients-World's Second Best Speakers!",
+  },
 
   /////////////////// The Engineering Mindset /////////////////
   {
@@ -159,6 +171,73 @@ export default [
     //textURL: "",
     //website:"",
     slug: "Electrician U-How To Bend EMT Conduit/Tubing",
+  },
+
+  ///////////////////////// PhoenixFeatherAirsoft /////////////////
+  {
+    author: "PhoenixFeatherAirsoft",
+    title: "A Complete Meshtastic + ATAK Guide",
+    description: "",
+    tags: ["Meshtastick", "Radio"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/_v11m2FQQZU?si=pOGq5tFht9eNmO2j",
+    videoURL: "https://youtu.be/_v11m2FQQZU?si=pOGq5tFht9eNmO2j",
+    //textURL: "",
+    //website:"",
+    slug: "PhoenixFeatherAirsoft-A Complete Meshtastic + ATAK Guide",
+  },
+  ////////////////////////// KonmakDIY
+  {
+    author: "KonmakDIY",
+    title:
+      "Toyota Tacoma 2000-2004: AC Compressor, Power Steering, and Alternator Belt Replacement",
+    description: "",
+    tags: ["Mechanic", "Toyota", "Tacoma"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/VpIccScduIY?si=VThneeYcSc8D6G_M",
+    videoURL: "https://youtu.be/VpIccScduIY?si=VThneeYcSc8D6G_M",
+    //textURL: "",
+    //website:"",
+    slug: "KonmakDIY-Toyota Tacoma 2000-2004: AC Compressor, Power Steering, and Alternator Belt Replacement",
+  },
+  {
+    author: "Nels - Web Developer",
+    title: "HTML - Audio Playlist ",
+    description: "",
+    tags: [""],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/PZuvCpx5lKY?si=g2bZ8tdDsF51QZsV",
+    videoURL: "https://youtu.be/PZuvCpx5lKY?si=g2bZ8tdDsF51QZsV",
+    //textURL: "",
+    //website:"",
+    slug: "Nels - Web Developer-HTML - Audio Playlist ",
+  },
+  //////////////////////// Howfinity
+
+  {
+    author: "Howfinity",
+    title: "How to Screen Record with Internal Audio on QuickTime Player",
+    description: "",
+    tags: [""],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/LSmM5FXzVBg?si=VooLqX2N9q02GZ7T",
+    videoURL: "https://youtu.be/LSmM5FXzVBg?si=VooLqX2N9q02GZ7T",
+    //textURL: "",
+    //website:"",
+    slug: "Howfinity-How to Screen Record with Internal Audio on QuickTime Player",
+  },
+  ///////////////////////// ABB Customer World
+  {
+    author: "ABB Customer World",
+    title: "Basics of Industrial Power Distribution",
+    description: "",
+    tags: [""],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/dXHfuflbpSc?si=eNQSjaC73syO2T5Z",
+    videoURL: "https://youtu.be/dXHfuflbpSc?si=eNQSjaC73syO2T5Z",
+    //textURL: "",
+    //website:"",
+    slug: "ABB Customer World-Basics of Industrial Power Distribution",
   },
 ];
 

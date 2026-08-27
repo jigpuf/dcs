@@ -9,6 +9,7 @@ import HTML from "./webdev/html.js";
 import CSS from "./webdev/css.js";
 import Webpage from "./webdev/webpage.js";
 import Chrome from "./webdev/chrome.js";
+import Database from "./webdev/database.js";
 
 const Webdev = () => {
   const items = [
@@ -17,7 +18,8 @@ const Webdev = () => {
     { name: "Javascript", slug: "js", component: <Javascript /> },
     { name: "React", slug: "react", component: <JSX /> },
     { name: "Node", slug: "node", component: <Node /> },
-    { name: "MongoDB", slug: "mongo", component: <Mongo /> },
+    { name: "Database", slug: "mongo", component: <Mongo /> },
+    { name: "Databases", slug: "databases", component: <Database /> },
     { name: "New Webpage", slug: "webpage", component: <Webpage /> },
     { name: "Chrome", slug: "chrome", component: <Chrome /> },
   ];
