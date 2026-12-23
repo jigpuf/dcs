@@ -10,7 +10,7 @@ const Apps = () => {
   const items = [
     { name: "Scaling", slug: "scaling", component: <Scaling /> },
     { name: "LoadCellCalc", slug: "loadCell", component: <LoadCellCalc /> },
-    { name: "Resisters&Caps", slug: "resisters", component: <ResCaps /> },
+    { name: "Resistors & Caps", slug: "resisters", component: <ResCaps /> },
     { name: "Avionics Flow", slug: "avionics", component: <AvionicsFlow /> },
     { name: "Wire Counter", slug: "wireCounter", component: <WireCount /> },
   ];
