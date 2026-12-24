@@ -13,6 +13,17 @@ export default [
     website: "https://www.homerenovisiondiy.com/",
     slug: "Home Renovation DIY-How to Pour a Concrete Pad That Will NEVER FAIL",
   },
+  {
+    author: "Home RenoVision DIY",
+    title: "DIY How to Paint like a Pro Series A to Z",
+    description: "",
+    tags: ["Painting"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/2eUxz_or2Qs",
+    videoURL: "https://youtu.be/2eUxz_or2Qs",
+    website: "https://www.homerenovisiondiy.com/",
+    slug: "Home RenoVision DIY-DIY How to Paint like a Pro Series A to Z",
+  },
 
   //////////////////// Tech Ingredients /////////////////////
   {
@@ -1140,6 +1151,292 @@ export default [
       "https://cdnapisec.kaltura.com/p/1157612/sp/115761200/embedIframeJs/uiconf_id/41338032/partner_id/1157612?iframeembed=true&entry_id=1_lzxk0qgp",
     videoURL: "https://video.byui.edu/media/t/1_lzxk0qgp",
     slug: "BYU-Idaho CSE 210-Inheritance Details in C# (8 minutes)",
+  },
+
+  //////////////////////// Tech playlist //////////////
+  ////////////////////// Volos Projects /////////////////
+  {
+    author: "Volos Projects",
+    title: "Monitoring My Fridge with LoRa? Meshnology ESP32 N30 Review & Range Test",
+    description: "",
+    tags: ["LoRa", "ESP32", "Radio"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/jjyK0y7mQj0",
+    videoURL: "https://youtu.be/jjyK0y7mQj0",
+    slug: "Volos Projects-Monitoring My Fridge with LoRa? Meshnology ESP32 N30 Review & Range Test",
+  },
+  ////////////////////// DIY Solar Power with Will Prowse /////////////////
+  {
+    author: "DIY Solar Power with Will Prowse",
+    title: "Dead Simple Apocalypse Power: Build It in an Hour",
+    description: "",
+    tags: ["Solar", "Power"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/wqHAUnoCIQQ",
+    videoURL: "https://youtu.be/wqHAUnoCIQQ",
+    slug: "DIY Solar Power with Will Prowse-Dead Simple Apocalypse Power: Build It in an Hour",
+  },
+  ////////////////////// High Desert Homestead /////////////////
+  {
+    author: "High Desert Homestead",
+    title: "Square posts round corner",
+    description: "",
+    tags: ["Carpentry", "Fence"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/Pir33u9vGlc",
+    videoURL: "https://youtu.be/Pir33u9vGlc",
+    slug: "High Desert Homestead-Square posts round corner",
+  },
+  ////////////////////// The Grass-fed Homestead /////////////////
+  {
+    author: "The Grass-fed Homestead",
+    title: "Perimeter Field Fence Installation",
+    description: "",
+    tags: ["Fence", "Construction"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/qKyrhhGv3hQ",
+    videoURL: "https://youtu.be/qKyrhhGv3hQ",
+    slug: "The Grass-fed Homestead-Perimeter Field Fence Installation",
+  },
+  ////////////////////// learnelectronics /////////////////
+  {
+    author: "learnelectronics",
+    title: "Remote control everything over WiFi with ESP32 and relays",
+    description: "",
+    tags: ["ESP32", "Relays", "Electrical"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/-9D-vtZ-wl4",
+    videoURL: "https://youtu.be/-9D-vtZ-wl4",
+    slug: "learnelectronics-Remote control everything over WiFi with ESP32 and relays",
+  },
+  ////////////////////// Kris Kasprzak /////////////////
+  {
+    author: "Kris Kasprzak",
+    title: "ESP32 Web page creating and updating",
+    description: "",
+    tags: ["ESP32", "Arduino"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/pL3dhGtmcMY",
+    videoURL: "https://youtu.be/pL3dhGtmcMY",
+    slug: "Kris Kasprzak-ESP32 Web page creating and updating",
+  },
+  ////////////////////// Rui Santos /////////////////
+  {
+    author: "Rui Santos",
+    title: "Build an ESP32 Web Server with Arduino IDE",
+    description: "",
+    tags: ["ESP32", "Arduino"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/ApGwxX6VVzk",
+    videoURL: "https://youtu.be/ApGwxX6VVzk",
+    slug: "Rui Santos-Build an ESP32 Web Server with Arduino IDE",
+  },
+  ////////////////////// Simply Explained /////////////////
+  {
+    author: "Simply Explained",
+    title: "Using Arduino's Serial Monitor & Plotter (ESP32 + Arduino series)",
+    description: "",
+    tags: ["Arduino", "ESP32"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/mtP86o1gjgM",
+    videoURL: "https://youtu.be/mtP86o1gjgM",
+    slug: "Simply Explained-Using Arduino's Serial Monitor & Plotter (ESP32 + Arduino series)",
+  },
+  ////////////////////// Programming Electronics Academy /////////////////
+  {
+    author: "Programming Electronics Academy",
+    title: "Arduino MASTERCLASS | Full Programming Workshop in 90 Minutes!",
+    description: "",
+    tags: ["Arduino", "Programming"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/BLrHTHUjPuw",
+    videoURL: "https://youtu.be/BLrHTHUjPuw",
+    slug: "Programming Electronics Academy-Arduino MASTERCLASS | Full Programming Workshop in 90 Minutes!",
+  },
+  ////////////////////// iAmDev /////////////////
+  {
+    author: "iAmDev",
+    title: "What is polymorphism in programming",
+    description: "",
+    tags: ["Programming"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/tIWm3I_Zu7I",
+    videoURL: "https://youtu.be/tIWm3I_Zu7I",
+    slug: "iAmDev-What is polymorphism in programming",
+  },
+  {
+    author: "iAmDev",
+    title: "What is abstraction in programming?",
+    description: "",
+    tags: ["Programming"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/L1-zCdrx8Lk",
+    videoURL: "https://youtu.be/L1-zCdrx8Lk",
+    slug: "iAmDev-What is abstraction in programming?",
+  },
+  ////////////////////// AHKMentor /////////////////
+  {
+    author: "AHKMentor",
+    title: "Build Native iPhone Apps with HTML, CSS, JavaScript and PhoneGap",
+    description: "",
+    tags: ["HTML", "JavaScript"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/r_PRyy5hdFU",
+    videoURL: "https://youtu.be/r_PRyy5hdFU",
+    slug: "AHKMentor-Build Native iPhone Apps with HTML, CSS, JavaScript and PhoneGap",
+  },
+  ////////////////////// How To Home /////////////////
+  {
+    author: "How To Home",
+    title: "The BIGGEST Mistakes DIYers Don't Know They Are Making When Wiring Receptacles | How To",
+    description: "",
+    tags: ["Electrical", "Receptacles"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/RO6Kq65HwNw",
+    videoURL: "https://youtu.be/RO6Kq65HwNw",
+    slug: "How To Home-The BIGGEST Mistakes DIYers Don't Know They Are Making When Wiring Receptacles | How To",
+  },
+  ////////////////////// Web Dev Simplified /////////////////
+  {
+    author: "Web Dev Simplified",
+    title: "Learn DOM Manipulation In 18 Minutes",
+    description: "",
+    tags: ["JavaScript", "DOM"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/y17RuWkWdn8",
+    videoURL: "https://youtu.be/y17RuWkWdn8",
+    slug: "Web Dev Simplified-Learn DOM Manipulation In 18 Minutes",
+  },
+  ////////////////////// Jupiter Moon Acres /////////////////
+  {
+    author: "Jupiter Moon Acres",
+    title: "DIY Off-Grid Cheap and Easy Solar Panel Ground Mount Design Made of Wood for about $300.00 - Part 1",
+    description: "",
+    tags: ["Solar", "Off-Grid"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/oHOzee7LbwI",
+    videoURL: "https://youtu.be/oHOzee7LbwI",
+    slug: "Jupiter Moon Acres-DIY Off-Grid Cheap and Easy Solar Panel Ground Mount Design Made of Wood for about $300.00 - Part 1",
+  },
+  ////////////////////// NetworkChuck /////////////////
+  {
+    author: "NetworkChuck",
+    title: "what is an IP Address? // You SUCK at Subnetting // EP 1",
+    description: "",
+    tags: ["Networking"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/5WfiTHiU4x8",
+    videoURL: "https://youtu.be/5WfiTHiU4x8",
+    slug: "NetworkChuck-what is an IP Address? // You SUCK at Subnetting // EP 1",
+  },
+  ////////////////////// MakeUseOf /////////////////
+  {
+    author: "MakeUseOf",
+    title: "Raspberry Pi Beginner's Guide: Install and Setup NOOBS",
+    description: "",
+    tags: ["Raspberry Pi"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/wvxCNQ5AYPg",
+    videoURL: "https://youtu.be/wvxCNQ5AYPg",
+    slug: "MakeUseOf-Raspberry Pi Beginner's Guide: Install and Setup NOOBS",
+  },
+  ////////////////////// Simon Sez IT /////////////////
+  {
+    author: "Simon Sez IT",
+    title: "The Ultimate MS Excel Crash Course: 6-Hour Microsoft Excel 2016 Tutorial for Beginners",
+    description: "",
+    tags: ["Excel"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/sM0Lldwt7iA",
+    videoURL: "https://youtu.be/sM0Lldwt7iA",
+    slug: "Simon Sez IT-The Ultimate MS Excel Crash Course: 6-Hour Microsoft Excel 2016 Tutorial for Beginners",
+  },
+  ////////////////////// Simplilearn /////////////////
+  {
+    author: "Simplilearn",
+    title: "Git Tutorial For Beginners | What is Git and GitHub? | Git Tutorial | DevOps Tutorial | Simplilearn",
+    description: "",
+    tags: ["Git"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/uIa9CejUcQM",
+    videoURL: "https://youtu.be/uIa9CejUcQM",
+    slug: "Simplilearn-Git Tutorial For Beginners | What is Git and GitHub? | Git Tutorial | DevOps Tutorial | Simplilearn",
+  },
+  ////////////////////// RealPars /////////////////
+  {
+    author: "RealPars",
+    title: "What is a Servo Motor and How it Works?",
+    description: "",
+    tags: ["Motors", "Servo"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/ditS0a28Sko",
+    videoURL: "https://youtu.be/ditS0a28Sko",
+    slug: "RealPars-What is a Servo Motor and How it Works?",
+  },
+  ////////////////////// NightHawkInLight /////////////////
+  {
+    author: "NightHawkInLight",
+    title: "Perfect Aircrete, Kitchen Ingredients.",
+    description: "",
+    tags: ["Masonry", "Aircrete"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/z4_GxPHwqkA",
+    videoURL: "https://youtu.be/z4_GxPHwqkA",
+    slug: "NightHawkInLight-Perfect Aircrete, Kitchen Ingredients.",
+  },
+  ////////////////////// techsith /////////////////
+  {
+    author: "techsith",
+    title: "useEffect react hook tutorial",
+    description: "",
+    tags: ["React", "JavaScript"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/-4ni4uCUcvY",
+    videoURL: "https://youtu.be/-4ni4uCUcvY",
+    slug: "techsith-useEffect react hook tutorial",
+  },
+  ////////////////////// Eaton /////////////////
+  {
+    author: "Eaton",
+    title: "Current Transformers (CT) | Eaton PSEC",
+    description: "",
+    tags: ["Transformers", "Electrical", "Power"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/32Vw40nUSwA",
+    videoURL: "https://youtu.be/32Vw40nUSwA",
+    slug: "Eaton-Current Transformers (CT) | Eaton PSEC",
+  },
+  ////////////////////// Rhomis Rhemis /////////////////
+  {
+    author: "Rhomis Rhemis",
+    title: "Vinyl Aluminum Threshold Installation Pt. 1 (This Old Frigg'n House)",
+    description: "",
+    tags: ["Carpentry", "Threshold"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/tqKjszQ9uxs",
+    videoURL: "https://youtu.be/tqKjszQ9uxs",
+    slug: "Rhomis Rhemis-Vinyl Aluminum Threshold Installation Pt. 1 (This Old Frigg'n House)",
+  },
+  {
+    author: "Rhomis Rhemis",
+    title: "Vinyl Aluminum Threshold Installation Pt. 2 (This Old Frigg'n House)",
+    description: "",
+    tags: ["Carpentry", "Threshold"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/fDTLxQlqLSU",
+    videoURL: "https://youtu.be/fDTLxQlqLSU",
+    slug: "Rhomis Rhemis-Vinyl Aluminum Threshold Installation Pt. 2 (This Old Frigg'n House)",
+  },
+  ////////////////////// Payette Forward /////////////////
+  {
+    author: "Payette Forward",
+    title: "Why Does My iPhone Battery Die So Fast? An Apple Tech's 14 iPhone Battery Drain Fixes!",
+    description: "",
+    tags: ["iPhone", "Battery"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/8k0dRmg8te0",
+    videoURL: "https://youtu.be/8k0dRmg8te0",
+    slug: "Payette Forward-Why Does My iPhone Battery Die So Fast? An Apple Tech's 14 iPhone Battery Drain Fixes!",
   }
 
 ];
