@@ -3,6 +3,7 @@ import React from "react";
 const SideMenu = (props) => {
   const items = [
     { name: "Apps", slug: "apps" },
+    { name: "Training", slug: "training" },
 
     { name: "Controls", slug: "controls" },
     { name: "Instruments", slug: "instruments" },
