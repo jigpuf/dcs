@@ -14,6 +14,7 @@ import Manager from "./manager.js";
 import Apps from "./apps.js";
 import Build from "./build.js";
 import Cars from "./cars.js";
+import Training from "./training.js";
 
 import Links from "./links.js";
 import Media from "./media.js";
@@ -31,6 +32,7 @@ The  active Tab is set  by the props brought in from the parrent App component. 
   return (
     <div className="main">
       {activeTab === "apps" && <Apps />}
+      {activeTab === "training" && <Training />}
       {activeTab === "controls" && <Controls />}
       {activeTab === "instruments" && <Instruments />}
       {activeTab === "cables" && <Cables />}
