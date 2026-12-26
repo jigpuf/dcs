@@ -6,6 +6,8 @@
   padding: 16px;
   margin: 8px 12px 24px 0;
   max-width: 1180px;
+  overflow-x: hidden;
+  box-sizing: border-box;
 }
 
 .training h1,
@@ -137,7 +139,10 @@
 
 .training-toolbar input[type="search"],
 .training-toolbar select {
-  min-width: 160px;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
   padding: 6px 8px;
   border: 1px solid #9bb0c4;
   border-radius: 6px;
@@ -178,7 +183,7 @@
   border: 1px solid #c9d8e6;
   border-radius: 6px;
   padding: 8px;
-  max-height: 80vh;
+  max-height: calc(100vh - 24px);
   overflow: auto;
   position: sticky;
   top: 8px;
@@ -214,6 +219,12 @@
 
 .training-main {
   min-width: 0;
+  overflow-x: auto;
+}
+
+.training-prose {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .training-prose p,
@@ -239,6 +250,8 @@
 
 .training-table-wrap {
   overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
 }
 
 .training table,
@@ -262,6 +275,11 @@
   padding: 8px;
   vertical-align: top;
   border: 1px solid #c5c0b4;
+}
+
+.training-table td:first-child,
+.training-table th:first-child {
+  white-space: nowrap;
 }
 
 .training tr:nth-child(even),
@@ -435,9 +453,27 @@
 }
 
 @media (max-width: 860px) {
+  .training-active {
+    clear: both;
+    width: 100%;
+  }
+
   .training {
+    clear: both;
     margin-right: 0;
     padding: 12px;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .training-toolbar label,
+  .training-search {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .training h1 {
+    font-size: 22px;
   }
 
   .training-header,

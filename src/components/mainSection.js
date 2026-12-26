@@ -30,7 +30,7 @@ If the left operand evaluates to a falsy value, the operator short-circuits and 
 The  active Tab is set  by the props brought in from the parrent App component.  It is set by the buttons formed from the side menu
   */
   return (
-    <div className="main">
+    <div className={activeTab === "training" ? "main training-active" : "main"}>
       {activeTab === "apps" && <Apps />}
       {activeTab === "training" && <Training />}
       {activeTab === "controls" && <Controls />}

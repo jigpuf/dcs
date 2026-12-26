@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import trainingData from "../data/trainingMatrix.json";
 import "./training/training.css";
 
@@ -80,6 +80,8 @@ const Training = () => {
   const [openAnswers, setOpenAnswers] = useState({});
   const [showAllAnswers, setShowAllAnswers] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
+  const navRef = useRef(null);
+  const skipFilterReset = useRef(true);
 
   const filteredTopics = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -97,6 +99,23 @@ const Training = () => {
     areaFilter !== "all" ||
     levelFilter !== "all" ||
     coreOnly;
+
+  useEffect(() => {
+    if (skipFilterReset.current) {
+      skipFilterReset.current = false;
+      return;
+    }
+    setSelectedId(null);
+    setView((current) => (current === "topic" ? "howto" : current));
+  }, [query, areaFilter, levelFilter, coreOnly]);
+
+  useEffect(() => {
+    if (!navRef.current) return;
+    const active = navRef.current.querySelector("button.active");
+    if (active && active.scrollIntoView) {
+      active.scrollIntoView({ block: "nearest" });
+    }
+  }, [view, selectedId, navOpen]);
 
   const openTopic = (id) => {
     setSelectedId(id);
@@ -204,17 +223,20 @@ const Training = () => {
       </div>
 
       <div className="training-layout">
-        <nav className={"training-nav" + (navOpen ? " open" : "")}>
+        <nav
+          ref={navRef}
+          className={"training-nav" + (navOpen ? " open" : "")}
+        >
           <button
             type="button"
-            className={view === "howto" ? "active" : ""}
+            className={!searching && view === "howto" ? "active" : ""}
             onClick={() => openView("howto")}
           >
             How to Use
           </button>
           <button
             type="button"
-            className={view === "summary" ? "active" : ""}
+            className={!searching && view === "summary" ? "active" : ""}
             onClick={() => openView("summary")}
           >
             Summary Matrix
@@ -223,7 +245,9 @@ const Training = () => {
             <div key={area.id} className="training-nav-area">
               <button
                 type="button"
-                className={view === "area-" + area.id ? "active" : ""}
+                className={
+                  !searching && view === "area-" + area.id ? "active" : ""
+                }
                 onClick={() => openView("area-" + area.id)}
               >
                 {area.id} {area.title}
@@ -259,28 +283,28 @@ const Training = () => {
           ))}
           <button
             type="button"
-            className={view === "appa" ? "active" : ""}
+            className={!searching && view === "appa" ? "active" : ""}
             onClick={() => openView("appa")}
           >
             Appendix A · Answers
           </button>
           <button
             type="button"
-            className={view === "appb" ? "active" : ""}
+            className={!searching && view === "appb" ? "active" : ""}
             onClick={() => openView("appb")}
           >
             Appendix B · Tables
           </button>
           <button
             type="button"
-            className={view === "appc" ? "active" : ""}
+            className={!searching && view === "appc" ? "active" : ""}
             onClick={() => openView("appc")}
           >
             Appendix C · Videos
           </button>
           <button
             type="button"
-            className={view === "appd" ? "active" : ""}
+            className={!searching && view === "appd" ? "active" : ""}
             onClick={() => openView("appd")}
           >
             Appendix D · References
@@ -323,7 +347,12 @@ const Training = () => {
               showAllAnswers={showAllAnswers}
               openAnswers={openAnswers}
               onToggleAnswer={toggleAnswer}
-              onToggleAll={() => setShowAllAnswers((v) => !v)}
+              onToggleAll={() => {
+                setShowAllAnswers((v) => {
+                  if (v) setOpenAnswers({});
+                  return !v;
+                });
+              }}
               onOpen={openTopic}
             />
           )}
@@ -354,6 +383,7 @@ const Training = () => {
 const RevisionHistory = ({ rows }) => (
   <div className="training-rev">
     <h3>Revision History</h3>
+    <div className="training-table-wrap">
     <table className="training-table">
       <thead>
         <tr>
@@ -374,6 +404,7 @@ const RevisionHistory = ({ rows }) => (
         ))}
       </tbody>
     </table>
+    </div>
   </div>
 );
 
@@ -537,102 +568,114 @@ const TopicView = ({
       {topic.kind === "sub" ? <span>Subtopic</span> : null}
     </div>
 
-    {(topic.sections || []).map((section, idx) => (
-      <section key={idx} className="training-block">
-        {section.heading ? <h3>{section.heading}</h3> : null}
-        <Html html={section.html} className="training-prose" />
-      </section>
-    ))}
-
-    {(topic.questions || []).length > 0 && (
-      <section className="training-block">
-        <div className="training-block-head">
-          <h3>Questions</h3>
-          <button type="button" className="training-btn" onClick={onToggleAll}>
-            {showAllAnswers ? "Hide all answers" : "Show all answers"}
-          </button>
-        </div>
-        <ol className="training-questions">
-          {topic.questions.map((item, idx) => {
-            const key = topic.id + "-q" + idx;
-            const open = showAllAnswers || openAnswers[key];
-            return (
-              <li key={key}>
-                <Html html={item.qHtml} className="training-q" />
-                <button
-                  type="button"
-                  className="training-answer-toggle"
-                  onClick={() => onToggleAnswer(key)}
-                >
-                  {open ? "Hide answer" : "Show answer"}
-                </button>
-                {open ? (
-                  <Html html={item.aHtml} className="training-answer" />
-                ) : null}
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-    )}
-
-    {(topic.tasks || []).length > 0 && (
-      <section className="training-block">
-        <h3>Tasks</h3>
-        <div className="training-table-wrap">
-          <table className="training-table">
-            <thead>
-              <tr>
-                <th>Task ID</th>
-                <th>Task (hands-on, observed)</th>
-                <th>Target</th>
-              </tr>
-            </thead>
-            <tbody>
-              {topic.tasks.map((task) => (
-                <tr key={task.id}>
-                  <td>{task.id}</td>
-                  <td>
-                    <Html html={task.html} />
-                  </td>
-                  <td>{task.target}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    )}
-
-    {(topic.tools || []).length > 0 && (
-      <section className="training-block">
-        <h3>Tool sign-off</h3>
-        <div className="training-table-wrap">
-          <table className="training-table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Tool / equipment</th>
-                <th>Passing result</th>
-              </tr>
-            </thead>
-            <tbody>
-              {topic.tools.map((tool) => (
-                <tr key={tool.id}>
-                  <td>{tool.id}</td>
-                  <td>
-                    <Html html={tool.nameHtml} />
-                  </td>
-                  <td>
-                    <Html html={tool.criteriaHtml} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    )}
+    {(topic.blocks || []).map((block, idx) => {
+      if (block.type === "content") {
+        return (
+          <section key={idx} className="training-block">
+            {block.heading ? <h3>{block.heading}</h3> : null}
+            <Html html={block.html} className="training-prose" />
+          </section>
+        );
+      }
+      if (block.type === "questions") {
+        return (
+          <section key={idx} className="training-block">
+            <div className="training-block-head">
+              <h3>{block.heading || "Questions"}</h3>
+              <button
+                type="button"
+                className="training-btn"
+                onClick={onToggleAll}
+              >
+                {showAllAnswers ? "Hide all answers" : "Show all answers"}
+              </button>
+            </div>
+            <ol className="training-questions">
+              {(topic.questions || []).map((item, qIdx) => {
+                const key = topic.id + "-q" + qIdx;
+                const open = showAllAnswers || openAnswers[key];
+                return (
+                  <li key={key}>
+                    <Html html={item.qHtml} className="training-q" />
+                    <button
+                      type="button"
+                      className="training-answer-toggle"
+                      onClick={() => onToggleAnswer(key)}
+                    >
+                      {open ? "Hide answer" : "Show answer"}
+                    </button>
+                    {open ? (
+                      <Html html={item.aHtml} className="training-answer" />
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        );
+      }
+      if (block.type === "tasks") {
+        return (
+          <section key={idx} className="training-block">
+            <h3>{block.heading || "Tasks"}</h3>
+            <div className="training-table-wrap">
+              <table className="training-table">
+                <thead>
+                  <tr>
+                    <th>Task ID</th>
+                    <th>Task (hands-on, observed)</th>
+                    <th>Target</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(topic.tasks || []).map((task) => (
+                    <tr key={task.id}>
+                      <td>{task.id}</td>
+                      <td>
+                        <Html html={task.html} />
+                      </td>
+                      <td>{task.target}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        );
+      }
+      if (block.type === "tools") {
+        return (
+          <section key={idx} className="training-block">
+            <h3>{block.heading || "Tool sign-off"}</h3>
+            <div className="training-table-wrap">
+              <table className="training-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Tool / equipment</th>
+                    <th>Passing result</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(topic.tools || []).map((tool) => (
+                    <tr key={tool.id}>
+                      <td>{tool.id}</td>
+                      <td>
+                        <Html html={tool.nameHtml} />
+                      </td>
+                      <td>
+                        <Html html={tool.criteriaHtml} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        );
+      }
+      return null;
+    })}
 
     {(topic.subtopics || []).length > 0 && (
       <section className="training-block">
