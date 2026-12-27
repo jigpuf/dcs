@@ -5,9 +5,7 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  /*background-color: black;*/
-  background-image: url(/public/wood.png);
-  background-size: cover;
+  background-color: #1c2530;
   color: lightgray;
 }
 
