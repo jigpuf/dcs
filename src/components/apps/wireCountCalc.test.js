@@ -5,6 +5,11 @@ import {
   validateCounts,
   validateLengths,
 } from "./wireCountCalc";
+import {
+  bundleWireTotals,
+  duplicatePins,
+  parsePinField,
+} from "./wireBundles";
 
 function formWith(overrides) {
   const form = createInitialForm();
@@ -75,14 +80,14 @@ function countOf(result, colorKey) {
 }
 
 function cutQty(result, colorKey, role, cutLengthIn) {
-  return result.cutList
+  return result.wires
     .filter(
       (item) =>
         item.colorKey === colorKey &&
         item.role === role &&
         item.cutLengthIn === cutLengthIn
     )
-    .reduce((sum, item) => sum + item.quantityPerBox, 0);
+    .reduce((sum, item) => sum + item.count, 0);
 }
 
 describe("validation", () => {
@@ -428,5 +433,85 @@ describe("box multiplier", () => {
     expect(red.wireCountPerBox).toBe(8);
     expect(red.wireCountAllBoxes).toBe(24);
     expect(red.totalLengthAllBoxes).toBe(240);
+  });
+});
+
+describe("bundles", () => {
+  test("parses labeled pin lists and pairs RTD channel 1", () => {
+    expect(parsePinField("(Ex+) 1, 3, 5")[0].pins).toEqual([1, 3, 5]);
+    const result = calculateWireCount(
+      formWith({
+        counts: { rtd: "8" },
+        lengthGroups: { rtd: [{ count: "8", lengthIn: "120" }] },
+      })
+    );
+    const bundle = result.bundles[0];
+    const channelOne = bundle.rows.filter((row) => row.channel === "1");
+    expect(channelOne.map((row) => `${row.role}:${row.pin}`)).toEqual([
+      "Ex+:1",
+      "Sig+:20",
+      "Sig-:2",
+      "Ex-:21",
+    ]);
+    expect(bundle.wireCount).toBe(32);
+  });
+
+  test("bundle wires match the cut list by color and length", () => {
+    const result = calculateWireCount(
+      formWith({
+        counts: {
+          tc: "16",
+          rtd: "8",
+          loadCell: "4",
+          quarterStrain: "8",
+          valve: "32",
+        },
+        analogBanks: {
+          voltage: [analogBank("9202-diff", 16, 120)],
+          aoi: [analogBank("9266-iout", 8, 120)],
+          aov: [analogBank("9264-vout", 16, 120)],
+        },
+        tcSplit: { K: "16", E: "0" },
+        tcLengthGroups: {
+          K: [{ count: "16", lengthIn: "120" }],
+          E: [{ count: "", lengthIn: "" }],
+        },
+        lengthGroups: {
+          rtd: [{ count: "8", lengthIn: "120" }],
+          loadCell: [{ count: "4", lengthIn: "120" }],
+          quarterStrain: [{ count: "8", lengthIn: "120" }],
+          valve: [{ count: "32", lengthIn: "120" }],
+        },
+        limitLengthGroups: [{ count: "32", lengthIn: "120" }],
+        valveOptions: {
+          commandLengthIn: "72",
+          feedbackLengthIn: "72",
+          limitHarnessLengthIn: "72",
+        },
+      })
+    );
+    expect(result.valid).toBe(true);
+    const totals = bundleWireTotals(result.bundles);
+    result.cutList.forEach((row) => {
+      expect(totals[`${row.colorKey}|${row.cutLengthIn}`]).toBe(
+        row.quantityPerBox
+      );
+    });
+    result.bundles.forEach((bundle) => {
+      expect(duplicatePins(bundle)).toEqual([]);
+      expect(bundle.wireCount).toBeGreaterThan(0);
+    });
+    const rtd = result.bundles.find((bundle) =>
+      bundle.heading.includes("9216")
+    );
+    expect(rtd.wireCount).toBe(32);
+    const driver = result.bundles.find((bundle) =>
+      bundle.heading.includes("Valve Driver")
+    );
+    expect(driver.wireCount).toBe(32);
+    const command = result.bundles.find((bundle) =>
+      bundle.heading.includes("9476")
+    );
+    expect(command.wireCount).toBe(37);
   });
 });

@@ -215,6 +215,15 @@
   display: none;
 }
 
+.wire-bundle {
+  margin: 12px 0 18px;
+}
+
+.wire-bundle h4 {
+  color: #e6edf3;
+  margin: 8px 0;
+}
+
 @media (max-width: 720px) {
   .wire-counter-group {
     grid-template-columns: 1fr;
@@ -301,6 +310,21 @@
   body.wire-counter-printing .wire-counter-print .wire-counter-done {
     width: 28px;
     text-align: center;
+  }
+
+  body.wire-counter-printing .wire-counter-print.print-cut .wire-counter-print-bundles,
+  body.wire-counter-printing .wire-counter-print.print-bundles .wire-counter-print-cut {
+    display: none !important;
+  }
+
+  body.wire-counter-printing .wire-bundle {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.wire-counter-printing .wire-bundle h4,
+  body.wire-counter-printing .wire-bundle p {
+    color: #000 !important;
   }
 
   body.wire-counter-printing .wire-counter-print h1 {

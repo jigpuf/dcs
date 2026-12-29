@@ -740,6 +740,9 @@ const WireCounter = () => {
             }
             onNotes={(notes) => setForm((current) => ({ ...current, notes }))}
             onPrint={printCutList}
+            onPrintChoice={(printChoice) =>
+              setForm((current) => ({ ...current, printChoice }))
+            }
           />
         )}
 
@@ -857,7 +860,14 @@ function LengthGroups({ title, groups, onChange }) {
   );
 }
 
-function ResultsScreen({ form, result, onJobName, onNotes, onPrint }) {
+function ResultsScreen({
+  form,
+  result,
+  onJobName,
+  onNotes,
+  onPrint,
+  onPrintChoice,
+}) {
   if (!result.valid) {
     return (
       <section className="wire-counter-panel">
@@ -901,9 +911,22 @@ function ResultsScreen({ form, result, onJobName, onNotes, onPrint }) {
           />
         </label>
       </div>
+      <div className="wire-counter-grid">
+        <label>
+          Print
+          <select
+            value={form.printChoice || "both"}
+            onChange={(event) => onPrintChoice(event.target.value)}
+          >
+            <option value="both">Cut list and bundle list</option>
+            <option value="cut">Cut list only</option>
+            <option value="bundles">Bundle list only</option>
+          </select>
+        </label>
+      </div>
       <div className="wire-counter-actions">
         <button type="button" onClick={onPrint}>
-          Print cut list / Save as PDF
+          Print / Save as PDF
         </button>
       </div>
       <p>
@@ -912,6 +935,138 @@ function ResultsScreen({ form, result, onJobName, onNotes, onPrint }) {
       </p>
       <ResultTables result={result} />
     </section>
+  );
+}
+
+function cutListWithSubtotals(result) {
+  const rows = [];
+  let currentLength = null;
+  let subtotalBox = 0;
+  let subtotalAll = 0;
+  const flush = () => {
+    if (currentLength == null) {
+      return;
+    }
+    rows.push({
+      subtotal: true,
+      cutLengthIn: currentLength,
+      quantityPerBox: subtotalBox,
+      quantityAllBoxes: subtotalAll,
+    });
+  };
+  result.cutList.forEach((row) => {
+    if (currentLength != null && row.cutLengthIn !== currentLength) {
+      flush();
+      subtotalBox = 0;
+      subtotalAll = 0;
+    }
+    currentLength = row.cutLengthIn;
+    subtotalBox += row.quantityPerBox;
+    subtotalAll += row.quantityAllBoxes;
+    rows.push(row);
+  });
+  flush();
+  return rows;
+}
+
+function CutListTable({ result, showDone }) {
+  return (
+    <div>
+      <h3>Cut list</h3>
+      <table>
+        <thead>
+          <tr>
+            {showDone && <th className="wire-counter-done">Done</th>}
+            <th>Color</th>
+            <th>Cut length (in)</th>
+            <th>Qty per box</th>
+            <th>Qty all boxes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {cutListWithSubtotals(result).map((row, index) =>
+            row.subtotal ? (
+              <tr key={`sub-${row.cutLengthIn}-${index}`}>
+                {showDone && <td />}
+                <td>Subtotal at {formatInches(row.cutLengthIn)} in</td>
+                <td>{formatInches(row.cutLengthIn)}</td>
+                <td>{row.quantityPerBox}</td>
+                <td>{row.quantityAllBoxes}</td>
+              </tr>
+            ) : (
+              <tr key={`${row.colorKey}-${row.cutLengthIn}`}>
+                {showDone && (
+                  <td className="wire-counter-done">
+                    <span className="wire-counter-tick" />
+                  </td>
+                )}
+                <td>{row.colorLabel}</td>
+                <td>{formatInches(row.cutLengthIn)}</td>
+                <td>{row.quantityPerBox}</td>
+                <td>{row.quantityAllBoxes}</td>
+              </tr>
+            )
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function BundleList({ bundles, showDone }) {
+  return (
+    <div>
+      <h3>Bundle list</h3>
+      {(bundles || []).map((bundle) => (
+        <section className="wire-bundle" key={bundle.heading}>
+          <h4>{bundle.heading}</h4>
+          <p>
+            {bundle.moduleLabel}
+            {bundle.configuration ? `, ${bundle.configuration}` : ""}. Use:{" "}
+            {bundle.use}. Connector: {bundle.connector}. Build{" "}
+            {bundle.quantityAllBoxes} identical bundle
+            {bundle.quantityAllBoxes === 1 ? "" : "s"} across all boxes (
+            {bundle.quantityPerBox} per box).
+          </p>
+          {(bundle.notes || []).map((note) => (
+            <p key={note}>{note}</p>
+          ))}
+          <table>
+            <thead>
+              <tr>
+                {showDone && <th className="wire-counter-done">Done</th>}
+                <th>{bundle.pinKind === "terminal" ? "Terminal" : "Pin"}</th>
+                <th>Color</th>
+                <th>Role</th>
+                <th>Channel</th>
+                <th>Cut length (in)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bundle.rows.map((item, index) => (
+                <tr key={`${bundle.heading}-${item.pin}-${index}`}>
+                  {showDone && (
+                    <td className="wire-counter-done">
+                      <span className="wire-counter-tick" />
+                    </td>
+                  )}
+                  <td>
+                    {item.pin}
+                    {item.otherPin ? ` / ${item.otherPin}` : ""}
+                    {item.confirmed ? "" : " (not confirmed)"}
+                  </td>
+                  <td>{item.colorLabel}</td>
+                  <td>{item.role}</td>
+                  <td>{item.channel || "—"}</td>
+                  <td>{formatInches(item.cutLengthIn)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p>Wire count per bundle: {bundle.wireCount}</p>
+        </section>
+      ))}
+    </div>
   );
 }
 
@@ -942,58 +1097,8 @@ function ResultTables({ result }) {
         </tbody>
       </table>
 
-      <h3>Cut list</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Color</th>
-            <th>Role</th>
-            <th>Module</th>
-            <th>Configuration</th>
-            <th>Cut length (in)</th>
-            <th>Qty per box</th>
-            <th>Qty all boxes</th>
-          </tr>
-        </thead>
-        <tbody>
-          {result.cutList.map((row) => (
-            <tr
-              key={`${row.colorKey}-${row.role}-${row.cutLengthIn}-${row.moduleLabel}-${row.configuration}`}
-            >
-              <td>{row.colorLabel}</td>
-              <td>
-                {row.role}
-                {row.lengthFactor === 2 ? " (2x)" : ""}
-              </td>
-              <td>{row.moduleLabel}</td>
-              <td>{row.configuration || "—"}</td>
-              <td>{formatInches(row.cutLengthIn)}</td>
-              <td>{row.quantityPerBox}</td>
-              <td>{row.quantityAllBoxes}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <h3>Total wires at each length</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Cut length (in)</th>
-            <th>Wires per box</th>
-            <th>Wires all boxes</th>
-          </tr>
-        </thead>
-        <tbody>
-          {result.wiresAtEachLength.map((row) => (
-            <tr key={row.cutLengthIn}>
-              <td>{formatInches(row.cutLengthIn)}</td>
-              <td>{row.quantityPerBox}</td>
-              <td>{row.quantityAllBoxes}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <CutListTable result={result} showDone />
+      <BundleList bundles={result.bundles} showDone />
 
       <h3>Modules needed</h3>
       <table>
@@ -1082,7 +1187,9 @@ function PrintCutList({ form, result, dateLabel }) {
         : "Skipped",
   }));
   return (
-    <div className="wire-counter-print">
+    <div
+      className={`wire-counter-print print-${form.printChoice || "both"}`}
+    >
       <h1>Wire cut list</h1>
       <p>Date: {dateLabel}</p>
       <p>Job or box name: {form.jobName || "—"}</p>
@@ -1194,60 +1301,12 @@ function PrintCutList({ form, result, dateLabel }) {
         </tbody>
       </table>
 
-      <h2>Cut list</h2>
-      <table>
-        <thead>
-          <tr>
-              <th className="wire-counter-done">Done</th>
-            <th>Color</th>
-            <th>Role</th>
-            <th>Module</th>
-            <th>Configuration</th>
-            <th>Cut length (in)</th>
-            <th>Qty per box</th>
-            <th>Qty all boxes</th>
-          </tr>
-        </thead>
-        <tbody>
-          {result.cutList.map((row) => (
-            <tr key={`p-cut-${row.colorKey}-${row.role}-${row.cutLengthIn}`}>
-              <td className="wire-counter-done">
-                <span className="wire-counter-tick" />
-              </td>
-              <td>{row.colorLabel}</td>
-              <td>
-                {row.role}
-                {row.lengthFactor === 2 ? " (2x)" : ""}
-              </td>
-              <td>{row.moduleLabel}</td>
-              <td>{row.configuration || "—"}</td>
-              <td>{formatInches(row.cutLengthIn)}</td>
-              <td>{row.quantityPerBox}</td>
-              <td>{row.quantityAllBoxes}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <h2>Total wires at each length</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Cut length (in)</th>
-            <th>Wires per box</th>
-            <th>Wires all boxes</th>
-          </tr>
-        </thead>
-        <tbody>
-          {result.wiresAtEachLength.map((row) => (
-            <tr key={`p-len-${row.cutLengthIn}`}>
-              <td>{formatInches(row.cutLengthIn)}</td>
-              <td>{row.quantityPerBox}</td>
-              <td>{row.quantityAllBoxes}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="wire-counter-print-cut">
+        <CutListTable result={result} showDone />
+      </div>
+      <div className="wire-counter-print-bundles">
+        <BundleList bundles={result.bundles} showDone />
+      </div>
 
       <h2>Modules needed</h2>
       <table>

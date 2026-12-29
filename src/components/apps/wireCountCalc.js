@@ -1,3 +1,4 @@
+import { buildBundles } from "./wireBundles";
 import {
   ANALOG_CONFIG_CHOICES,
   ANALOG_CONFIGS,
@@ -139,6 +140,7 @@ export function createInitialForm() {
     boxes: "1",
     jobName: "",
     notes: "",
+    printChoice: "both",
   };
 }
 
@@ -742,20 +744,11 @@ function summarize(wires, boxes) {
     colorEntry.wireCountPerBox += wire.count;
     byColorMap[wire.colorKey] = colorEntry;
 
-    const cutKey = [
-      wire.colorKey,
-      wire.role,
-      wire.cutLengthIn,
-      wire.moduleId,
-      wire.configuration,
-    ].join("|");
+    const cutKey = [wire.colorKey, wire.cutLengthIn].join("|");
     const cutEntry = cutMap[cutKey] || {
       colorKey: wire.colorKey,
       colorLabel: wire.colorLabel,
       family: wire.family,
-      role: wire.role,
-      moduleLabel: wire.moduleLabel,
-      configuration: wire.configuration,
       cutLengthIn: wire.cutLengthIn,
       lengthFactor: wire.lengthFactor,
       quantityPerBox: 0,
@@ -860,6 +853,7 @@ export function calculateWireCount(form) {
     byColor: summary.byColor,
     cutList: summary.cutList,
     wiresAtEachLength: summary.wiresAtEachLength,
+    bundles: buildBundles(form, boxes),
     rules: {
       power: POWER_LENGTH_RULE,
       assignment: MODULE_ASSIGNMENT_RULE,
