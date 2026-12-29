@@ -451,15 +451,21 @@ function buildValveBundles(form, boxes) {
         })
       );
     }
+    const board = Math.floor(driver / 2) + 1;
+    const output = (driver % 2) + 1;
+    const firstChannel = driver * 16 + 1;
+    const lastChannel = firstChannel + 15;
     bundles.push(
       moduleBundle({
-        heading: `Valve Driver #${driver + 1}`,
+        heading: `Valve Driver board #${board} output ${output}`,
         moduleLabel: "Valve Driver board",
-        configuration: "Valve field",
-        use: "Valve+ and Valve-",
+        configuration: `Output ${output}`,
+        use: `Valve+ and Valve-, channels ${firstChannel}-${lastChannel}`,
         connector: "DB-37 Pin(All 4 Connectors)",
         rows,
-        notes: ["modules.js lists 16 valve channels on each driver connector."],
+        notes: [
+          "One valve driver board serves 32 valves and has two output D-subs of 16 channels each.",
+        ],
         boxes,
       })
     );
@@ -482,10 +488,9 @@ function buildValveBundles(form, boxes) {
       "Com"
     );
     cmdPins.forEach((pin, index) => {
-      const conflictsWithCom = comPins.indexOf(pin) !== -1;
       commandRows.push(
         row({
-          pin: conflictsWithCom ? "not confirmed" : String(pin),
+          pin: String(pin),
           otherPin: "",
           color: "red",
           colorKey: "red",
@@ -493,10 +498,8 @@ function buildValveBundles(form, boxes) {
           role: "CMD",
           channel: String(set * 32 + index + 1),
           cutLengthIn: commandLength,
-          note: conflictsWithCom
-            ? "modules.js lists pin 37 as both CMD and Com. The CMD pin is not confirmed."
-            : "9476 CMD pin is from modules.js. Driver-end pin is not confirmed because the driver listing only says red 1-36.",
-          confirmed: !conflictsWithCom,
+          note: "9476 CMD pin is from modules.js and the NI DSUB pinout. Driver-end pin is not confirmed because the driver listing only says red 1-36.",
+          confirmed: true,
         })
       );
     });
@@ -525,8 +528,8 @@ function buildValveBundles(form, boxes) {
           colorLabel: "Black",
           role: "Com",
           cutLengthIn: commandLength,
-          confirmed: false,
-          note: "9476 lists Com on pin 37, and the CMD pin list also includes 37. Driver-side pins list black 37, but the driver-side count lists black 0.",
+          confirmed: true,
+          note: "9476 Com is pin 19, from the NI DSUB pinout. Driver-end pin is not confirmed.",
         })
       );
     });
@@ -539,7 +542,7 @@ function buildValveBundles(form, boxes) {
         connector: "DB-37 Socket to valve driver",
         rows: commandRows,
         notes: [
-          "Command harness pins on the 9476 side come from modules.js. Driver-end pins are not confirmed where the two listings disagree.",
+          "9476-end pins: CMD 1-8, 11-18, 20-27, 30-37; Vsup 9, 10, 28, 29; Com 19. Driver-end pins are not confirmed.",
         ],
         boxes,
       })

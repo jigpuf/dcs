@@ -332,7 +332,7 @@ export default [
             red: "(CMD) 1-8, 11-18, 20-27, 30-37 (VSup) 9-10, 28-29",
             white: "",
             green: "",
-            black: "(Com) 37",
+            black: "(Com) 19",
             purple: "",
             brown: "",
             blue: "",
@@ -351,7 +351,7 @@ export default [
     uses: [
       {
         use: "Valve Channels",
-        channelCount: "16",
+        channelCount: "32",
         instruments: ["Valves"],
         wires: {
           count: {
