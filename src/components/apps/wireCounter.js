@@ -15,6 +15,7 @@ import {
   defaultLengthGroups,
   formHasChannels,
   formatFeet,
+  formatInches,
   usedAnalogBanks,
   usedChannelTypes,
   validateBoxes,
@@ -141,7 +142,7 @@ const WireCounter = () => {
               (!groups[0].count || Number(groups[0].count) !== count)
             ) {
               next.lengthGroups[type.id] = defaultLengthGroups(count);
-              next.lengthGroups[type.id][0].lengthFt = groups[0].lengthFt;
+              next.lengthGroups[type.id][0].lengthIn = groups[0].lengthIn;
             }
           }
         });
@@ -154,9 +155,9 @@ const WireCounter = () => {
               groups.length === 1 &&
               (!groups[0].count || Number(groups[0].count) !== count)
             ) {
-              const lengthFt = groups[0].lengthFt;
+              const lengthIn = groups[0].lengthIn;
               const nextGroups = defaultLengthGroups(count);
-              nextGroups[0].lengthFt = lengthFt;
+              nextGroups[0].lengthIn = lengthIn;
               return { ...bank, lengthGroups: nextGroups };
             }
             return bank;
@@ -173,17 +174,17 @@ const WireCounter = () => {
         if (k > 0) {
           const groups = next.tcLengthGroups.K;
           if (groups.length === 1) {
-            const lengthFt = groups[0].lengthFt;
+            const lengthIn = groups[0].lengthIn;
             next.tcLengthGroups.K = defaultLengthGroups(k);
-            next.tcLengthGroups.K[0].lengthFt = lengthFt;
+            next.tcLengthGroups.K[0].lengthIn = lengthIn;
           }
         }
         if (e > 0) {
           const groups = next.tcLengthGroups.E;
           if (groups.length === 1) {
-            const lengthFt = groups[0].lengthFt;
+            const lengthIn = groups[0].lengthIn;
             next.tcLengthGroups.E = defaultLengthGroups(e);
-            next.tcLengthGroups.E[0].lengthFt = lengthFt;
+            next.tcLengthGroups.E[0].lengthIn = lengthIn;
           }
         }
         return next;
@@ -551,7 +552,7 @@ const WireCounter = () => {
 
         {step === "lengths" && (
           <section className="wire-counter-panel">
-            <h2>Lengths in feet</h2>
+            <h2>Lengths in inches</h2>
             <p>
               Split a type into more than one length group when channels run to
               different places. Group counts must add up to the channel count.
@@ -650,57 +651,57 @@ const WireCounter = () => {
             {channelCountOrZero(form.counts.valve) > 0 && (
               <div className="wire-counter-grid">
                 <label>
-                  Command harness length (ft)
+                  Command harness length (in)
                   <input
                     type="number"
                     inputMode="decimal"
                     min="0"
                     step="any"
-                    value={form.valveOptions.commandLengthFt}
+                    value={form.valveOptions.commandLengthIn}
                     onChange={(event) =>
                       setForm((current) => ({
                         ...current,
                         valveOptions: {
                           ...current.valveOptions,
-                          commandLengthFt: event.target.value,
+                          commandLengthIn: event.target.value,
                         },
                       }))
                     }
                   />
                 </label>
                 <label>
-                  Command feedback harness length (ft)
+                  Command feedback harness length (in)
                   <input
                     type="number"
                     inputMode="decimal"
                     min="0"
                     step="any"
-                    value={form.valveOptions.feedbackLengthFt}
+                    value={form.valveOptions.feedbackLengthIn}
                     onChange={(event) =>
                       setForm((current) => ({
                         ...current,
                         valveOptions: {
                           ...current.valveOptions,
-                          feedbackLengthFt: event.target.value,
+                          feedbackLengthIn: event.target.value,
                         },
                       }))
                     }
                   />
                 </label>
                 <label>
-                  Limit harness length (ft)
+                  Limit harness length (in)
                   <input
                     type="number"
                     inputMode="decimal"
                     min="0"
                     step="any"
-                    value={form.valveOptions.limitHarnessLengthFt}
+                    value={form.valveOptions.limitHarnessLengthIn}
                     onChange={(event) =>
                       setForm((current) => ({
                         ...current,
                         valveOptions: {
                           ...current.valveOptions,
-                          limitHarnessLengthFt: event.target.value,
+                          limitHarnessLengthIn: event.target.value,
                         },
                       }))
                     }
@@ -822,15 +823,15 @@ function LengthGroups({ title, groups, onChange }) {
             />
           </label>
           <label>
-            Length (ft)
+            Length (in)
             <input
               type="number"
               inputMode="decimal"
               min="0"
               step="any"
-              value={group.lengthFt}
+              value={group.lengthIn}
               onChange={(event) =>
-                updateGroup(index, "lengthFt", event.target.value)
+                updateGroup(index, "lengthIn", event.target.value)
               }
             />
           </label>
@@ -847,7 +848,7 @@ function LengthGroups({ title, groups, onChange }) {
       <div className="wire-counter-inline">
         <button
           type="button"
-          onClick={() => onChange(groups.concat([{ count: "", lengthFt: "" }]))}
+          onClick={() => onChange(groups.concat([{ count: "", lengthIn: "" }]))}
         >
           Add length group
         </button>
@@ -949,7 +950,7 @@ function ResultTables({ result }) {
             <th>Role</th>
             <th>Module</th>
             <th>Configuration</th>
-            <th>Cut length (ft)</th>
+            <th>Cut length (in)</th>
             <th>Qty per box</th>
             <th>Qty all boxes</th>
           </tr>
@@ -957,7 +958,7 @@ function ResultTables({ result }) {
         <tbody>
           {result.cutList.map((row) => (
             <tr
-              key={`${row.colorKey}-${row.role}-${row.cutLengthFt}-${row.moduleLabel}-${row.configuration}`}
+              key={`${row.colorKey}-${row.role}-${row.cutLengthIn}-${row.moduleLabel}-${row.configuration}`}
             >
               <td>{row.colorLabel}</td>
               <td>
@@ -966,7 +967,7 @@ function ResultTables({ result }) {
               </td>
               <td>{row.moduleLabel}</td>
               <td>{row.configuration || "—"}</td>
-              <td>{formatFeet(row.cutLengthFt)}</td>
+              <td>{formatInches(row.cutLengthIn)}</td>
               <td>{row.quantityPerBox}</td>
               <td>{row.quantityAllBoxes}</td>
             </tr>
@@ -978,15 +979,15 @@ function ResultTables({ result }) {
       <table>
         <thead>
           <tr>
-            <th>Cut length (ft)</th>
+            <th>Cut length (in)</th>
             <th>Wires per box</th>
             <th>Wires all boxes</th>
           </tr>
         </thead>
         <tbody>
           {result.wiresAtEachLength.map((row) => (
-            <tr key={row.cutLengthFt}>
-              <td>{formatFeet(row.cutLengthFt)}</td>
+            <tr key={row.cutLengthIn}>
+              <td>{formatInches(row.cutLengthIn)}</td>
               <td>{row.quantityPerBox}</td>
               <td>{row.quantityAllBoxes}</td>
             </tr>
@@ -1039,8 +1040,8 @@ function ResultTables({ result }) {
             {item.groups
               .map((group) =>
                 group.tcType
-                  ? `Type ${group.tcType}: ${group.count} at ${group.lengthFt} ft`
-                  : `${group.count} at ${group.lengthFt} ft`
+                  ? `Type ${group.tcType}: ${group.count} at ${group.lengthIn} in`
+                  : `${group.count} at ${group.lengthIn} in`
               )
               .join("; ")}
           </p>
@@ -1050,7 +1051,7 @@ function ResultTables({ result }) {
               {item.moduleSlots
                 .map(
                   (slot) =>
-                    `Module ${slot.index} holds ${slot.channelCount} channels, shared wires at ${slot.longestFt} ft`
+                    `Module ${slot.index} holds ${slot.channelCount} channels, shared wires at ${slot.longestIn} in`
                 )
                 .join("; ")}
             </p>
@@ -1059,7 +1060,7 @@ function ResultTables({ result }) {
             item.extras.map((extra) => (
               <p key={extra.name}>
                 {extra.name}: {extra.modulesNeeded} module
-                {extra.modulesNeeded === 1 ? "" : "s"} at {extra.lengthFt} ft.
+                {extra.modulesNeeded === 1 ? "" : "s"} at {extra.lengthIn} in.
               </p>
             ))}
         </div>
@@ -1087,7 +1088,7 @@ function PrintCutList({ form, result, dateLabel }) {
       <p>Job or box name: {form.jobName || "—"}</p>
       <p>Notes: {form.notes || "—"}</p>
       <p>
-        Identical boxes: {result.boxes}. Lengths are in feet. Per-box and
+        Identical boxes: {result.boxes}. Cut lengths are in inches. Color totals are in feet. Per-box and
         all-box quantities are both listed.
       </p>
       <h2>Inputs</h2>
@@ -1131,15 +1132,15 @@ function PrintCutList({ form, result, dateLabel }) {
       {Number(form.counts.valve) > 0 && (
         <div>
           <p>
-            Valve command harness: {form.valveOptions.commandLengthFt} ft.
-            Command feedback harness: {form.valveOptions.feedbackLengthFt} ft.
-            Limit harness: {form.valveOptions.limitHarnessLengthFt} ft.
+            Valve command harness: {form.valveOptions.commandLengthIn} in.
+            Command feedback harness: {form.valveOptions.feedbackLengthIn} in.
+            Limit harness: {form.valveOptions.limitHarnessLengthIn} in.
           </p>
           <p>
             Limit D-sub wiring: all 32 Open, Close, and Return channels on each
             set. Groups:{" "}
             {(form.limitLengthGroups || [])
-              .map((group) => `${group.count} at ${group.lengthFt} ft`)
+              .map((group) => `${group.count} at ${group.lengthIn} in`)
               .join("; ")}
           </p>
         </div>
@@ -1152,8 +1153,8 @@ function PrintCutList({ form, result, dateLabel }) {
             {item.groups
               .map((group) =>
                 group.tcType
-                  ? `Type ${group.tcType} ${group.count} at ${group.lengthFt} ft`
-                  : `${group.count} at ${group.lengthFt} ft`
+                  ? `Type ${group.tcType} ${group.count} at ${group.lengthIn} in`
+                  : `${group.count} at ${group.lengthIn} in`
               )
               .join("; ")}
           </li>
@@ -1202,14 +1203,14 @@ function PrintCutList({ form, result, dateLabel }) {
             <th>Role</th>
             <th>Module</th>
             <th>Configuration</th>
-            <th>Cut length (ft)</th>
+            <th>Cut length (in)</th>
             <th>Qty per box</th>
             <th>Qty all boxes</th>
           </tr>
         </thead>
         <tbody>
           {result.cutList.map((row) => (
-            <tr key={`p-cut-${row.colorKey}-${row.role}-${row.cutLengthFt}`}>
+            <tr key={`p-cut-${row.colorKey}-${row.role}-${row.cutLengthIn}`}>
               <td className="wire-counter-done">
                 <span className="wire-counter-tick" />
               </td>
@@ -1220,7 +1221,7 @@ function PrintCutList({ form, result, dateLabel }) {
               </td>
               <td>{row.moduleLabel}</td>
               <td>{row.configuration || "—"}</td>
-              <td>{formatFeet(row.cutLengthFt)}</td>
+              <td>{formatInches(row.cutLengthIn)}</td>
               <td>{row.quantityPerBox}</td>
               <td>{row.quantityAllBoxes}</td>
             </tr>
@@ -1232,15 +1233,15 @@ function PrintCutList({ form, result, dateLabel }) {
       <table>
         <thead>
           <tr>
-            <th>Cut length (ft)</th>
+            <th>Cut length (in)</th>
             <th>Wires per box</th>
             <th>Wires all boxes</th>
           </tr>
         </thead>
         <tbody>
           {result.wiresAtEachLength.map((row) => (
-            <tr key={`p-len-${row.cutLengthFt}`}>
-              <td>{formatFeet(row.cutLengthFt)}</td>
+            <tr key={`p-len-${row.cutLengthIn}`}>
+              <td>{formatInches(row.cutLengthIn)}</td>
               <td>{row.quantityPerBox}</td>
               <td>{row.quantityAllBoxes}</td>
             </tr>

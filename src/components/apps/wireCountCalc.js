@@ -99,7 +99,7 @@ export function defaultLengthGroups(count) {
   return [
     {
       count: channelCount > 0 ? String(channelCount) : "",
-      lengthFt: "",
+      lengthIn: "",
     },
   ];
 }
@@ -132,9 +132,9 @@ export function createInitialForm() {
     },
     limitLengthGroups: defaultLengthGroups(""),
     valveOptions: {
-      commandLengthFt: "",
-      feedbackLengthFt: "",
-      limitHarnessLengthFt: "",
+      commandLengthIn: "",
+      feedbackLengthIn: "",
+      limitHarnessLengthIn: "",
     },
     boxes: "1",
     jobName: "",
@@ -196,7 +196,7 @@ function validateGroups(groups, expectedCount, label) {
     } else {
       sum += Number(group.count);
     }
-    const lenErr = lengthError(group.lengthFt, `${groupLabel} length`);
+    const lenErr = lengthError(group.lengthIn, `${groupLabel} length`);
     if (lenErr) {
       errors.push(lenErr);
     }
@@ -345,9 +345,9 @@ export function validateLengths(form) {
       )
     );
     [
-      ["commandLengthFt", "Valve command harness length"],
-      ["feedbackLengthFt", "Valve command feedback harness length"],
-      ["limitHarnessLengthFt", "Limit board output harness length"],
+      ["commandLengthIn", "Valve command harness length"],
+      ["feedbackLengthIn", "Valve command feedback harness length"],
+      ["limitHarnessLengthIn", "Limit board output harness length"],
     ].forEach(([key, label]) => {
       const err = lengthError(form.valveOptions[key], label);
       if (err) errors.push(err);
@@ -387,9 +387,9 @@ function expandChannels(groups) {
   const channels = [];
   groups.forEach((group) => {
     const count = Number(group.count);
-    const lengthFt = Number(group.lengthFt);
+    const lengthIn = Number(group.lengthIn);
     for (let i = 0; i < count; i += 1) {
-      channels.push({ lengthFt });
+      channels.push({ lengthIn });
     }
   });
   return channels;
@@ -400,22 +400,22 @@ export function assignChannelsToModules(groups, capacity) {
   const modules = [];
   for (let i = 0; i < channels.length; i += capacity) {
     const slice = channels.slice(i, i + capacity);
-    const lengths = slice.map((channel) => channel.lengthFt);
+    const lengths = slice.map((channel) => channel.lengthIn);
     modules.push({
       index: modules.length + 1,
       channelCount: slice.length,
-      longestFt: Math.max.apply(null, lengths),
+      longestIn: Math.max.apply(null, lengths),
       lengths,
     });
   }
   return modules;
 }
 
-function addWire(list, spec, count, channelLengthFt, meta) {
+function addWire(list, spec, count, channelLengthIn, meta) {
   if (!count) {
     return;
   }
-  const cutLengthFt = channelLengthFt * (spec.lengthFactor || 1);
+  const cutLengthIn = channelLengthIn * (spec.lengthFactor || 1);
   list.push({
     color: spec.color,
     colorKey: spec.colorKey,
@@ -423,8 +423,8 @@ function addWire(list, spec, count, channelLengthFt, meta) {
     family: spec.family,
     role: spec.role,
     count,
-    channelLengthFt,
-    cutLengthFt,
+    channelLengthIn,
+    cutLengthIn,
     lengthFactor: spec.lengthFactor || 1,
     assumedColor: Boolean(spec.assumedColor),
     ends: spec.ends,
@@ -441,9 +441,9 @@ function addWire(list, spec, count, channelLengthFt, meta) {
 function addGroupedChannelWires(list, groups, wires, meta) {
   groups.forEach((group) => {
     const count = Number(group.count);
-    const lengthFt = Number(group.lengthFt);
+    const lengthIn = Number(group.lengthIn);
     wires.forEach((spec) => {
-      addWire(list, spec, count, lengthFt, { ...meta, shared: false });
+      addWire(list, spec, count, lengthIn, { ...meta, shared: false });
     });
   });
 }
@@ -451,7 +451,7 @@ function addGroupedChannelWires(list, groups, wires, meta) {
 function addSharedWires(list, moduleSlots, shared, meta) {
   moduleSlots.forEach((slot) => {
     shared.forEach((spec) => {
-      addWire(list, spec, spec.count, slot.longestFt, { ...meta, shared: true });
+      addWire(list, spec, spec.count, slot.longestIn, { ...meta, shared: true });
     });
   });
 }
@@ -491,7 +491,7 @@ function processStandardType(wires, form, typeId) {
     moduleSlots: slots,
     groups: groups.map((group) => ({
       count: Number(group.count),
-      lengthFt: Number(group.lengthFt),
+      lengthIn: Number(group.lengthIn),
     })),
   };
 }
@@ -526,7 +526,7 @@ function processAnalogBanks(wires, form, typeId) {
       bankIndex: index + 1,
       groups: bank.lengthGroups.map((group) => ({
         count: Number(group.count),
-        lengthFt: Number(group.lengthFt),
+        lengthIn: Number(group.lengthIn),
       })),
     };
   });
@@ -581,17 +581,17 @@ function processTc(wires, form) {
       breakdown.groups.push({
         tcType: part.id,
         count: Number(group.count),
-        lengthFt: Number(group.lengthFt),
+        lengthIn: Number(group.lengthIn),
       });
     });
   });
   return breakdown;
 }
 
-function addFullHarness(wires, setCount, lengthFt, moduleDef, meta) {
+function addFullHarness(wires, setCount, lengthIn, moduleDef, meta) {
   for (let i = 0; i < setCount; i += 1) {
     moduleDef.shared.forEach((spec) => {
-      addWire(wires, spec, spec.count, lengthFt, { ...meta, shared: true });
+      addWire(wires, spec, spec.count, lengthIn, { ...meta, shared: true });
     });
   }
 }
@@ -621,9 +621,9 @@ function processValve(wires, form) {
     limitMeta
   );
 
-  const commandLength = Number(form.valveOptions.commandLengthFt);
-  const feedbackLength = Number(form.valveOptions.feedbackLengthFt);
-  const limitHarnessLength = Number(form.valveOptions.limitHarnessLengthFt);
+  const commandLength = Number(form.valveOptions.commandLengthIn);
+  const feedbackLength = Number(form.valveOptions.feedbackLengthIn);
+  const limitHarnessLength = Number(form.valveOptions.limitHarnessLengthIn);
 
   addFullHarness(wires, setCount, commandLength, WIRE_MODULES["9476"], {
     channelType: "valve",
@@ -650,27 +650,27 @@ function processValve(wires, form) {
       {
         name: "Command harness (NI 9476 to Valve Driver), 37 wires per set",
         modulesNeeded: setCount,
-        lengthFt: commandLength,
+        lengthIn: commandLength,
       },
       {
         name: "Command feedback harness (Valve Driver to NI 9205), 37 wires per set",
         modulesNeeded: setCount,
-        lengthFt: feedbackLength,
+        lengthIn: feedbackLength,
       },
       {
         name: "Limit harness (Limit Board to NI 9205), 37 wires per set",
         modulesNeeded: setCount,
-        lengthFt: limitHarnessLength,
+        lengthIn: limitHarnessLength,
       },
       {
         name: "Limit field D-subs (Open, Close, Return), all 32 of each per set",
         modulesNeeded: setCount,
-        lengthFt: null,
+        lengthIn: null,
       },
     ],
     limitGroups: form.limitLengthGroups.map((group) => ({
       count: Number(group.count),
-      lengthFt: Number(group.lengthFt),
+      lengthIn: Number(group.lengthIn),
     })),
     valveSets: setCount,
   };
@@ -738,14 +738,14 @@ function summarize(wires, boxes) {
       wireCountPerBox: 0,
       wireCountAllBoxes: 0,
     };
-    colorEntry.totalLengthPerBox += wire.count * wire.cutLengthFt;
+    colorEntry.totalLengthPerBox += wire.count * wire.cutLengthIn;
     colorEntry.wireCountPerBox += wire.count;
     byColorMap[wire.colorKey] = colorEntry;
 
     const cutKey = [
       wire.colorKey,
       wire.role,
-      wire.cutLengthFt,
+      wire.cutLengthIn,
       wire.moduleId,
       wire.configuration,
     ].join("|");
@@ -756,7 +756,7 @@ function summarize(wires, boxes) {
       role: wire.role,
       moduleLabel: wire.moduleLabel,
       configuration: wire.configuration,
-      cutLengthFt: wire.cutLengthFt,
+      cutLengthIn: wire.cutLengthIn,
       lengthFactor: wire.lengthFactor,
       quantityPerBox: 0,
       quantityAllBoxes: 0,
@@ -765,9 +765,9 @@ function summarize(wires, boxes) {
     cutEntry.quantityPerBox += wire.count;
     cutMap[cutKey] = cutEntry;
 
-    const lengthKey = String(wire.cutLengthFt);
+    const lengthKey = String(wire.cutLengthIn);
     const lengthEntry = lengthTotalsMap[lengthKey] || {
-      cutLengthFt: wire.cutLengthFt,
+      cutLengthIn: wire.cutLengthIn,
       quantityPerBox: 0,
       quantityAllBoxes: 0,
     };
@@ -778,9 +778,12 @@ function summarize(wires, boxes) {
   const byColor = Object.keys(byColorMap)
     .map((key) => {
       const entry = byColorMap[key];
+      const inchesPerBox = entry.totalLengthPerBox;
       return {
         ...entry,
-        totalLengthAllBoxes: entry.totalLengthPerBox * boxes,
+        totalLengthInPerBox: inchesPerBox,
+        totalLengthPerBox: inchesPerBox / 12,
+        totalLengthAllBoxes: (inchesPerBox * boxes) / 12,
         wireCountAllBoxes: entry.wireCountPerBox * boxes,
       };
     })
@@ -795,8 +798,8 @@ function summarize(wires, boxes) {
       };
     })
     .sort((a, b) => {
-      if (a.cutLengthFt !== b.cutLengthFt) {
-        return a.cutLengthFt - b.cutLengthFt;
+      if (a.cutLengthIn !== b.cutLengthIn) {
+        return a.cutLengthIn - b.cutLengthIn;
       }
       return a.colorLabel.localeCompare(b.colorLabel);
     });
@@ -809,7 +812,7 @@ function summarize(wires, boxes) {
         quantityAllBoxes: entry.quantityPerBox * boxes,
       };
     })
-    .sort((a, b) => a.cutLengthFt - b.cutLengthFt);
+    .sort((a, b) => a.cutLengthIn - b.cutLengthIn);
 
   return { byColor, cutList, wiresAtEachLength };
 }
@@ -872,9 +875,16 @@ export function calculateWireCount(form) {
   };
 }
 
+export function formatInches(value) {
+  if (!Number.isFinite(value)) {
+    return "—";
+  }
+  return String(Number(value.toFixed(2)));
+}
+
 export function formatFeet(value) {
   if (!Number.isFinite(value)) {
     return "—";
   }
-  return String(Number(value.toFixed(3)));
+  return String(Number(value.toFixed(2)));
 }

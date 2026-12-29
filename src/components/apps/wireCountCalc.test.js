@@ -1,6 +1,7 @@
 import {
   calculateWireCount,
   createInitialForm,
+  formatFeet,
   validateCounts,
   validateLengths,
 } from "./wireCountCalc";
@@ -38,11 +39,11 @@ function formWith(overrides) {
   };
 }
 
-function analogBank(configId, count, lengthFt) {
+function analogBank(configId, count, lengthIn) {
   return {
     configId,
     count: String(count),
-    lengthGroups: [{ count: String(count), lengthFt: String(lengthFt) }],
+    lengthGroups: [{ count: String(count), lengthIn: String(lengthIn) }],
   };
 }
 
@@ -50,14 +51,14 @@ function valveForm(count, extras = {}) {
   const { valveOptions, limitLengthGroups, ...rest } = extras;
   return formWith({
     counts: { valve: String(count) },
-    lengthGroups: { valve: [{ count: String(count), lengthFt: "10" }] },
+    lengthGroups: { valve: [{ count: String(count), lengthIn: "120" }] },
     ...rest,
     limitLengthGroups:
-      limitLengthGroups || [{ count: String(count), lengthFt: "10" }],
+      limitLengthGroups || [{ count: String(count), lengthIn: "120" }],
     valveOptions: {
-      commandLengthFt: "6",
-      feedbackLengthFt: "6",
-      limitHarnessLengthFt: "6",
+      commandLengthIn: "72",
+      feedbackLengthIn: "72",
+      limitHarnessLengthIn: "72",
       ...(valveOptions || {}),
     },
   });
@@ -73,13 +74,13 @@ function countOf(result, colorKey) {
   return row ? row.wireCountPerBox : 0;
 }
 
-function cutQty(result, colorKey, role, cutLengthFt) {
+function cutQty(result, colorKey, role, cutLengthIn) {
   return result.cutList
     .filter(
       (item) =>
         item.colorKey === colorKey &&
         item.role === role &&
-        item.cutLengthFt === cutLengthFt
+        item.cutLengthIn === cutLengthIn
     )
     .reduce((sum, item) => sum + item.quantityPerBox, 0);
 }
@@ -101,7 +102,7 @@ describe("validation", () => {
     expect(
       validateCounts(
         formWith({
-          analogBanks: { voltage: [analogBank("9202-diff", 8, 10)] },
+          analogBanks: { voltage: [analogBank("9202-diff", 8, 120)] },
         })
       ).join(" ")
     ).toMatch(/multiple of 16/);
@@ -115,8 +116,8 @@ describe("validation", () => {
             configId: "9202-diff",
             count: "16",
             lengthGroups: [
-              { count: "8", lengthFt: "10" },
-              { count: "4", lengthFt: "15" },
+              { count: "8", lengthIn: "120" },
+              { count: "4", lengthIn: "180" },
             ],
           },
         ],
@@ -131,7 +132,7 @@ describe("RTD", () => {
     const result = calculateWireCount(
       formWith({
         counts: { rtd: "8" },
-        lengthGroups: { rtd: [{ count: "8", lengthFt: "10" }] },
+        lengthGroups: { rtd: [{ count: "8", lengthIn: "120" }] },
       })
     );
     expect(result.valid).toBe(true);
@@ -140,6 +141,8 @@ describe("RTD", () => {
     expect(countOf(result, "green")).toBe(8);
     expect(countOf(result, "black")).toBe(8);
     expect(lengthOf(result, "red")).toBe(80);
+    expect(result.byColor.find((row) => row.colorKey === "red").totalLengthInPerBox).toBe(960);
+    expect(formatFeet(80 / 12)).toBe("6.67");
   });
 });
 
@@ -147,7 +150,7 @@ describe("voltage modules and configurations", () => {
   test("9202 differential wires a full module", () => {
     const result = calculateWireCount(
       formWith({
-        analogBanks: { voltage: [analogBank("9202-diff", 16, 10)] },
+        analogBanks: { voltage: [analogBank("9202-diff", 16, 120)] },
       })
     );
     expect(result.valid).toBe(true);
@@ -160,7 +163,7 @@ describe("voltage modules and configurations", () => {
   test("9205 single-ended wires 32 signal wires plus shared Com and AI Sense", () => {
     const result = calculateWireCount(
       formWith({
-        analogBanks: { voltage: [analogBank("9205-se", 32, 8)] },
+        analogBanks: { voltage: [analogBank("9205-se", 32, 96)] },
       })
     );
     expect(countOf(result, "white")).toBe(32);
@@ -172,7 +175,7 @@ describe("voltage modules and configurations", () => {
   test("9205 differential wires 16 white and green pairs plus assumed shared Com", () => {
     const result = calculateWireCount(
       formWith({
-        analogBanks: { voltage: [analogBank("9205-diff", 16, 8)] },
+        analogBanks: { voltage: [analogBank("9205-diff", 16, 96)] },
       })
     );
     expect(countOf(result, "white")).toBe(16);
@@ -185,7 +188,7 @@ describe("voltage modules and configurations", () => {
   test("9220 differential wires a full module", () => {
     const result = calculateWireCount(
       formWith({
-        analogBanks: { voltage: [analogBank("9220-diff", 16, 12)] },
+        analogBanks: { voltage: [analogBank("9220-diff", 16, 144)] },
       })
     );
     expect(countOf(result, "white")).toBe(16);
@@ -198,8 +201,8 @@ describe("voltage modules and configurations", () => {
       formWith({
         analogBanks: {
           voltage: [
-            analogBank("9202-diff", 16, 10),
-            analogBank("9205-diff", 16, 10),
+            analogBank("9202-diff", 16, 120),
+            analogBank("9205-diff", 16, 120),
           ],
         },
       })
@@ -219,12 +222,12 @@ describe("load cell and 2x rule", () => {
     const result = calculateWireCount(
       formWith({
         counts: { loadCell: "4" },
-        lengthGroups: { loadCell: [{ count: "4", lengthFt: "15" }] },
+        lengthGroups: { loadCell: [{ count: "4", lengthIn: "180" }] },
       })
     );
-    expect(cutQty(result, "red", "Ex+", 15)).toBe(4);
-    expect(cutQty(result, "red", "Vsup+", 30)).toBe(1);
-    expect(cutQty(result, "black", "Vsup-", 30)).toBe(1);
+    expect(cutQty(result, "red", "Ex+", 180)).toBe(4);
+    expect(cutQty(result, "red", "Vsup+", 360)).toBe(1);
+    expect(cutQty(result, "black", "Vsup-", 360)).toBe(1);
   });
 });
 
@@ -234,7 +237,7 @@ describe("quarter strain", () => {
       formWith({
         counts: { quarterStrain: "8" },
         modules: { quarterStrain: "9236" },
-        lengthGroups: { quarterStrain: [{ count: "8", lengthFt: "20" }] },
+        lengthGroups: { quarterStrain: [{ count: "8", lengthIn: "240" }] },
       })
     );
     expect(countOf(result, "red")).toBe(8);
@@ -247,7 +250,7 @@ describe("analog out", () => {
   test("9264 voltage out wires a full module", () => {
     const result = calculateWireCount(
       formWith({
-        analogBanks: { aov: [analogBank("9264-vout", 16, 10)] },
+        analogBanks: { aov: [analogBank("9264-vout", 16, 120)] },
       })
     );
     expect(countOf(result, "red")).toBe(16);
@@ -258,11 +261,11 @@ describe("analog out", () => {
   test("9266 current out wires a full module plus Vsup at 2x", () => {
     const result = calculateWireCount(
       formWith({
-        analogBanks: { aoi: [analogBank("9266-iout", 8, 10)] },
+        analogBanks: { aoi: [analogBank("9266-iout", 8, 120)] },
       })
     );
-    expect(cutQty(result, "red", "AO+", 10)).toBe(8);
-    expect(cutQty(result, "red", "Vsup", 20)).toBe(1);
+    expect(cutQty(result, "red", "AO+", 120)).toBe(8);
+    expect(cutQty(result, "red", "Vsup", 240)).toBe(1);
     expect(countOf(result, "black")).toBe(9);
     expect(result.breakdown[0].configuration).toBe("Current out");
   });
@@ -275,10 +278,10 @@ describe("TC", () => {
         counts: { tc: "16", rtd: "8" },
         tcSplit: { K: "8", E: "8" },
         tcLengthGroups: {
-          K: [{ count: "8", lengthFt: "10" }],
-          E: [{ count: "8", lengthFt: "12" }],
+          K: [{ count: "8", lengthIn: "120" }],
+          E: [{ count: "8", lengthIn: "144" }],
         },
-        lengthGroups: { rtd: [{ count: "8", lengthFt: "10" }] },
+        lengthGroups: { rtd: [{ count: "8", lengthIn: "120" }] },
       })
     );
     expect(result.valid).toBe(true);
@@ -293,7 +296,7 @@ describe("valve", () => {
     const result = calculateWireCount(
       formWith({
         counts: { rtd: "8", valve: "0" },
-        lengthGroups: { rtd: [{ count: "8", lengthFt: "10" }] },
+        lengthGroups: { rtd: [{ count: "8", lengthIn: "120" }] },
       })
     );
     expect(result.valid).toBe(true);
@@ -311,19 +314,19 @@ describe("valve", () => {
   test("32 valves fully wire one set", () => {
     const result = calculateWireCount(valveForm(32));
     expect(result.valid).toBe(true);
-    expect(cutQty(result, "red", "Valve+", 10)).toBe(32);
-    expect(cutQty(result, "purple", "Limit Open", 10)).toBe(32);
-    expect(cutQty(result, "red", "CMD", 6)).toBe(32);
-    expect(cutQty(result, "red", "Vsup", 12)).toBe(4);
-    expect(cutQty(result, "white", "Command feedback harness", 6)).toBe(37);
-    expect(cutQty(result, "white", "Limit harness", 6)).toBe(37);
+    expect(cutQty(result, "red", "Valve+", 120)).toBe(32);
+    expect(cutQty(result, "purple", "Limit Open", 120)).toBe(32);
+    expect(cutQty(result, "red", "CMD", 72)).toBe(32);
+    expect(cutQty(result, "red", "Vsup", 144)).toBe(4);
+    expect(cutQty(result, "white", "Command feedback harness", 72)).toBe(37);
+    expect(cutQty(result, "white", "Limit harness", 72)).toBe(37);
   });
 
   test("64 and 96 valves fully wire two and three sets", () => {
     const two = calculateWireCount(valveForm(64));
     const three = calculateWireCount(valveForm(96));
-    expect(cutQty(two, "red", "CMD", 6)).toBe(64);
-    expect(cutQty(three, "white", "Limit harness", 6)).toBe(111);
+    expect(cutQty(two, "red", "CMD", 72)).toBe(64);
+    expect(cutQty(three, "white", "Limit harness", 72)).toBe(111);
   });
 });
 
@@ -345,30 +348,30 @@ describe("worked mixed example", () => {
               configId: "9202-diff",
               count: "16",
               lengthGroups: [
-                { count: "8", lengthFt: "10" },
-                { count: "8", lengthFt: "15" },
+                { count: "8", lengthIn: "120" },
+                { count: "8", lengthIn: "180" },
               ],
             },
           ],
-          aoi: [analogBank("9266-iout", 8, 10)],
-          aov: [analogBank("9264-vout", 16, 10)],
+          aoi: [analogBank("9266-iout", 8, 120)],
+          aov: [analogBank("9264-vout", 16, 120)],
         },
         tcSplit: { K: "8", E: "8" },
         tcLengthGroups: {
-          K: [{ count: "8", lengthFt: "10" }],
-          E: [{ count: "8", lengthFt: "12" }],
+          K: [{ count: "8", lengthIn: "120" }],
+          E: [{ count: "8", lengthIn: "144" }],
         },
         lengthGroups: {
-          rtd: [{ count: "8", lengthFt: "8" }],
-          loadCell: [{ count: "4", lengthFt: "20" }],
-          quarterStrain: [{ count: "8", lengthFt: "6" }],
-          valve: [{ count: "32", lengthFt: "10" }],
+          rtd: [{ count: "8", lengthIn: "96" }],
+          loadCell: [{ count: "4", lengthIn: "240" }],
+          quarterStrain: [{ count: "8", lengthIn: "72" }],
+          valve: [{ count: "32", lengthIn: "120" }],
         },
-        limitLengthGroups: [{ count: "32", lengthFt: "10" }],
+        limitLengthGroups: [{ count: "32", lengthIn: "120" }],
         valveOptions: {
-          commandLengthFt: "6",
-          feedbackLengthFt: "6",
-          limitHarnessLengthFt: "6",
+          commandLengthIn: "72",
+          feedbackLengthIn: "72",
+          limitHarnessLengthIn: "72",
         },
         boxes: "2",
       })
@@ -399,16 +402,16 @@ describe("split lengths and shared wires", () => {
               configId: "9202-diff",
               count: "16",
               lengthGroups: [
-                { count: "8", lengthFt: "10" },
-                { count: "8", lengthFt: "15" },
+                { count: "8", lengthIn: "120" },
+                { count: "8", lengthIn: "180" },
               ],
             },
           ],
         },
       })
     );
-    expect(cutQty(result, "white", "AI+", 10)).toBe(8);
-    expect(cutQty(result, "black", "Com", 15)).toBe(4);
+    expect(cutQty(result, "white", "AI+", 120)).toBe(8);
+    expect(cutQty(result, "black", "Com", 180)).toBe(4);
   });
 });
 
@@ -417,7 +420,7 @@ describe("box multiplier", () => {
     const result = calculateWireCount(
       formWith({
         counts: { rtd: "8" },
-        lengthGroups: { rtd: [{ count: "8", lengthFt: "10" }] },
+        lengthGroups: { rtd: [{ count: "8", lengthIn: "120" }] },
         boxes: "3",
       })
     );
