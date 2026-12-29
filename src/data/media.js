@@ -1437,6 +1437,39 @@ export default [
       "https://www.youtube.com/embed/8k0dRmg8te0",
     videoURL: "https://youtu.be/8k0dRmg8te0",
     slug: "Payette Forward-Why Does My iPhone Battery Die So Fast? An Apple Tech's 14 iPhone Battery Drain Fixes!",
+  },
+  ////////////////////// Man-Made Hand-Made /////////////////
+  {
+    author: "Man-Made Hand-Made",
+    title: "Workshop Organization - Wall Mounting System - Channel Strut Ideas, Shelves, Sockets and more!",
+    description: "",
+    tags: ["Workshop", "Shelves", "Organization"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/8ptjm3UlV80",
+    videoURL: "https://youtu.be/8ptjm3UlV80",
+    slug: "Man-Made Hand-Made-Workshop Organization - Wall Mounting System - Channel Strut Ideas, Shelves, Sockets and more!",
+  },
+  ////////////////////// How-To Motorcycle Repair /////////////////
+  {
+    author: "How-To Motorcycle Repair",
+    title: "Garage shelf - UNISTRUT",
+    description: "",
+    tags: ["Garage", "Shelves"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/GJ6sMxDPgOk",
+    videoURL: "https://youtu.be/GJ6sMxDPgOk",
+    slug: "How-To Motorcycle Repair-Garage shelf - UNISTRUT",
+  },
+  ////////////////////// Fireship /////////////////
+  {
+    author: "Fireship",
+    title: "100+ Computer Science Concepts Explained",
+    description: "",
+    tags: ["Computer Science", "Programming"],
+    videoEmbedURL:
+      "https://www.youtube.com/embed/-uleG_Vecis",
+    videoURL: "https://youtu.be/-uleG_Vecis",
+    slug: "Fireship-100+ Computer Science Concepts Explained",
   }
 
 ];
