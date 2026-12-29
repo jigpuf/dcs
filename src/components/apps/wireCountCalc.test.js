@@ -333,6 +333,61 @@ describe("valve", () => {
     expect(cutQty(two, "red", "CMD", 72)).toBe(64);
     expect(cutQty(three, "white", "Limit harness", 72)).toBe(111);
   });
+
+  test("32 valves use one driver board and two output bundles", () => {
+    const result = calculateWireCount(valveForm(32));
+    const board = result.modulesNeeded.find(
+      (row) => row.moduleId === "valveDriver"
+    );
+    expect(board.quantityPerBox).toBe(1);
+    expect(board.channelsEach).toBe(32);
+    expect(board.totalChannels).toBe(32);
+    const outputs = result.bundles.filter((bundle) =>
+      bundle.heading.includes("Valve Driver board")
+    );
+    expect(outputs).toHaveLength(2);
+    expect(outputs[0].heading).toBe("Valve Driver board #1 output 1");
+    expect(outputs[1].heading).toBe("Valve Driver board #1 output 2");
+    expect(outputs[0].wireCount).toBe(32);
+    expect(outputs[1].wireCount).toBe(32);
+    expect(outputs[0].rows[0].channel).toBe("1");
+    expect(outputs[1].rows[0].channel).toBe("17");
+  });
+
+  test("64 valves use two driver boards and four output bundles", () => {
+    const result = calculateWireCount(valveForm(64));
+    const board = result.modulesNeeded.find(
+      (row) => row.moduleId === "valveDriver"
+    );
+    expect(board.quantityPerBox).toBe(2);
+    expect(board.channelsEach).toBe(32);
+    const outputs = result.bundles.filter((bundle) =>
+      bundle.heading.includes("Valve Driver board")
+    );
+    expect(outputs.map((bundle) => bundle.heading)).toEqual([
+      "Valve Driver board #1 output 1",
+      "Valve Driver board #1 output 2",
+      "Valve Driver board #2 output 1",
+      "Valve Driver board #2 output 2",
+    ]);
+  });
+
+  test("9476 command connector pins are unique, with Com on pin 19", () => {
+    const result = calculateWireCount(valveForm(32));
+    const command = result.bundles.find((bundle) =>
+      bundle.heading.includes("9476")
+    );
+    expect(duplicatePins(command)).toEqual([]);
+    expect(command.wireCount).toBe(37);
+    const com = command.rows.find((row) => row.role === "Com");
+    const cmd37 = command.rows.find(
+      (row) => row.role === "CMD" && String(row.pin).split("-").includes("37")
+    );
+    expect(com.pin).toBe("19");
+    expect(com.confirmed).toBe(true);
+    expect(cmd37.confirmed).toBe(true);
+    expect(String(cmd37.pin)).toMatch(/37/);
+  });
 });
 
 describe("worked mixed example", () => {
@@ -506,7 +561,7 @@ describe("bundles", () => {
     );
     expect(rtd.wireCount).toBe(32);
     const driver = result.bundles.find((bundle) =>
-      bundle.heading.includes("Valve Driver")
+      bundle.heading.includes("Valve Driver board #1 output 1")
     );
     expect(driver.wireCount).toBe(32);
     const command = result.bundles.find((bundle) =>

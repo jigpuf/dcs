@@ -230,7 +230,7 @@ export const WIRE_MODULES = {
     id: "valveDriver",
     label: "Valve Driver board",
     channelType: "valve",
-    channelCapacity: 16,
+    channelCapacity: 32,
     connector: "DB-37 Pin(All 4 Connectors)",
     purpose: "Valve field drive",
     source: "src/data/modules.js — Valve Driver Valve Channels",
@@ -252,7 +252,7 @@ export const WIRE_MODULES = {
     connector: "DB-37 Socket",
     purpose: "Valve command",
     source:
-      "src/data/modules.js — 9476 Valve Command. Driver-side listing shows 36 red and black count 0 with pin 37 labeled black; the 9476 side (36 red + 1 black) is used. Counted once.",
+      "src/data/modules.js — 9476 Valve Command, with Com corrected to pin 19 from the NI 9476 DSUB pinout. Driver-end command pins are not confirmed. Counted once.",
     perChannel: [],
     shared: [
       {
