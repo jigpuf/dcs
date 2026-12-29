@@ -4,7 +4,7 @@ import Scaling from "./apps/scaling.js";
 import LoadCellCalc from "./apps/loadCellCalc.js";
 import ResCaps from "./apps/resCaps.js";
 import AvionicsFlow from "./apps/avionicsFlow.js";
-import WireCount from "./apps/wireCount.js";
+import WireCounter from "./apps/wireCounter.js";
 
 const Apps = () => {
   const items = [
@@ -12,7 +12,7 @@ const Apps = () => {
     { name: "LoadCellCalc", slug: "loadCell", component: <LoadCellCalc /> },
     { name: "Resistors & Caps", slug: "resisters", component: <ResCaps /> },
     { name: "Avionics Flow", slug: "avionics", component: <AvionicsFlow /> },
-    { name: "Wire Counter", slug: "wireCounter", component: <WireCount /> },
+    { name: "Wire Counter", slug: "wireCounter", component: <WireCounter /> },
   ];
   return (
     <div>
