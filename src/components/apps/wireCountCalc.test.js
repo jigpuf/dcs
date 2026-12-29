@@ -1,0 +1,429 @@
+import {
+  calculateWireCount,
+  createInitialForm,
+  validateCounts,
+  validateLengths,
+} from "./wireCountCalc";
+
+function formWith(overrides) {
+  const form = createInitialForm();
+  const analogBanks = {
+    voltage: overrides.analogBanks && overrides.analogBanks.voltage
+      ? overrides.analogBanks.voltage
+      : form.analogBanks.voltage,
+    aoi: overrides.analogBanks && overrides.analogBanks.aoi
+      ? overrides.analogBanks.aoi
+      : form.analogBanks.aoi,
+    aov: overrides.analogBanks && overrides.analogBanks.aov
+      ? overrides.analogBanks.aov
+      : form.analogBanks.aov,
+  };
+  return {
+    ...form,
+    ...overrides,
+    counts: { ...form.counts, ...(overrides.counts || {}) },
+    modules: { ...form.modules, ...(overrides.modules || {}) },
+    analogBanks,
+    tcSplit: { ...form.tcSplit, ...(overrides.tcSplit || {}) },
+    lengthGroups: { ...form.lengthGroups, ...(overrides.lengthGroups || {}) },
+    tcLengthGroups: {
+      ...form.tcLengthGroups,
+      ...(overrides.tcLengthGroups || {}),
+    },
+    limitLengthGroups: overrides.limitLengthGroups || form.limitLengthGroups,
+    valveOptions: {
+      ...form.valveOptions,
+      ...(overrides.valveOptions || {}),
+    },
+  };
+}
+
+function analogBank(configId, count, lengthFt) {
+  return {
+    configId,
+    count: String(count),
+    lengthGroups: [{ count: String(count), lengthFt: String(lengthFt) }],
+  };
+}
+
+function valveForm(count, extras = {}) {
+  const { valveOptions, limitLengthGroups, ...rest } = extras;
+  return formWith({
+    counts: { valve: String(count) },
+    lengthGroups: { valve: [{ count: String(count), lengthFt: "10" }] },
+    ...rest,
+    limitLengthGroups:
+      limitLengthGroups || [{ count: String(count), lengthFt: "10" }],
+    valveOptions: {
+      commandLengthFt: "6",
+      feedbackLengthFt: "6",
+      limitHarnessLengthFt: "6",
+      ...(valveOptions || {}),
+    },
+  });
+}
+
+function lengthOf(result, colorKey) {
+  const row = result.byColor.find((item) => item.colorKey === colorKey);
+  return row ? row.totalLengthPerBox : 0;
+}
+
+function countOf(result, colorKey) {
+  const row = result.byColor.find((item) => item.colorKey === colorKey);
+  return row ? row.wireCountPerBox : 0;
+}
+
+function cutQty(result, colorKey, role, cutLengthFt) {
+  return result.cutList
+    .filter(
+      (item) =>
+        item.colorKey === colorKey &&
+        item.role === role &&
+        item.cutLengthFt === cutLengthFt
+    )
+    .reduce((sum, item) => sum + item.quantityPerBox, 0);
+}
+
+describe("validation", () => {
+  test("rejects negative and fractional channel counts", () => {
+    expect(validateCounts(formWith({ counts: { rtd: "-8" } })).join(" ")).toMatch(
+      /negative/i
+    );
+    expect(validateCounts(formWith({ counts: { rtd: "1.5" } })).join(" ")).toMatch(
+      /whole number/i
+    );
+  });
+
+  test("rejects counts that are not whole modules", () => {
+    expect(validateCounts(formWith({ counts: { rtd: "4" } })).join(" ")).toMatch(
+      /multiple of 8/
+    );
+    expect(
+      validateCounts(
+        formWith({
+          analogBanks: { voltage: [analogBank("9202-diff", 8, 10)] },
+        })
+      ).join(" ")
+    ).toMatch(/multiple of 16/);
+  });
+
+  test("rejects length groups that do not add up", () => {
+    const form = formWith({
+      analogBanks: {
+        voltage: [
+          {
+            configId: "9202-diff",
+            count: "16",
+            lengthGroups: [
+              { count: "8", lengthFt: "10" },
+              { count: "4", lengthFt: "15" },
+            ],
+          },
+        ],
+      },
+    });
+    expect(validateLengths(form).join(" ")).toMatch(/add up to 12/);
+  });
+});
+
+describe("RTD", () => {
+  test("wires a full 9216 with four confirmed colors per channel", () => {
+    const result = calculateWireCount(
+      formWith({
+        counts: { rtd: "8" },
+        lengthGroups: { rtd: [{ count: "8", lengthFt: "10" }] },
+      })
+    );
+    expect(result.valid).toBe(true);
+    expect(countOf(result, "red")).toBe(8);
+    expect(countOf(result, "white")).toBe(8);
+    expect(countOf(result, "green")).toBe(8);
+    expect(countOf(result, "black")).toBe(8);
+    expect(lengthOf(result, "red")).toBe(80);
+  });
+});
+
+describe("voltage modules and configurations", () => {
+  test("9202 differential wires a full module", () => {
+    const result = calculateWireCount(
+      formWith({
+        analogBanks: { voltage: [analogBank("9202-diff", 16, 10)] },
+      })
+    );
+    expect(result.valid).toBe(true);
+    expect(countOf(result, "white")).toBe(16);
+    expect(countOf(result, "green")).toBe(16);
+    expect(countOf(result, "black")).toBe(4);
+    expect(result.breakdown[0].configuration).toBe("Differential");
+  });
+
+  test("9205 single-ended wires 32 signal wires plus shared Com and AI Sense", () => {
+    const result = calculateWireCount(
+      formWith({
+        analogBanks: { voltage: [analogBank("9205-se", 32, 8)] },
+      })
+    );
+    expect(countOf(result, "white")).toBe(32);
+    expect(countOf(result, "green")).toBe(0);
+    expect(countOf(result, "black")).toBe(3);
+    expect(result.breakdown[0].configuration).toBe("Single-ended");
+  });
+
+  test("9205 differential wires 16 white and green pairs plus assumed shared Com", () => {
+    const result = calculateWireCount(
+      formWith({
+        analogBanks: { voltage: [analogBank("9205-diff", 16, 8)] },
+      })
+    );
+    expect(countOf(result, "white")).toBe(16);
+    expect(countOf(result, "green")).toBe(16);
+    expect(countOf(result, "black")).toBe(2);
+    expect(result.assumedColors.join(" ")).toMatch(/Black/);
+    expect(result.breakdown[0].configuration).toBe("Differential");
+  });
+
+  test("9220 differential wires a full module", () => {
+    const result = calculateWireCount(
+      formWith({
+        analogBanks: { voltage: [analogBank("9220-diff", 16, 12)] },
+      })
+    );
+    expect(countOf(result, "white")).toBe(16);
+    expect(countOf(result, "green")).toBe(16);
+    expect(countOf(result, "black")).toBe(5);
+  });
+
+  test("a box can mix 9202 and 9205 differential banks", () => {
+    const result = calculateWireCount(
+      formWith({
+        analogBanks: {
+          voltage: [
+            analogBank("9202-diff", 16, 10),
+            analogBank("9205-diff", 16, 10),
+          ],
+        },
+      })
+    );
+    expect(result.valid).toBe(true);
+    expect(result.breakdown).toHaveLength(2);
+    expect(countOf(result, "white")).toBe(32);
+    expect(
+      result.modulesNeeded.filter((row) => row.moduleId === "9205")[0]
+        .quantityPerBox
+    ).toBe(1);
+  });
+});
+
+describe("load cell and 2x rule", () => {
+  test("9237 wires a full module plus Vsup pair at 2x", () => {
+    const result = calculateWireCount(
+      formWith({
+        counts: { loadCell: "4" },
+        lengthGroups: { loadCell: [{ count: "4", lengthFt: "15" }] },
+      })
+    );
+    expect(cutQty(result, "red", "Ex+", 15)).toBe(4);
+    expect(cutQty(result, "red", "Vsup+", 30)).toBe(1);
+    expect(cutQty(result, "black", "Vsup-", 30)).toBe(1);
+  });
+});
+
+describe("quarter strain", () => {
+  test("counts red, white, and black once per channel on a full 9236", () => {
+    const result = calculateWireCount(
+      formWith({
+        counts: { quarterStrain: "8" },
+        modules: { quarterStrain: "9236" },
+        lengthGroups: { quarterStrain: [{ count: "8", lengthFt: "20" }] },
+      })
+    );
+    expect(countOf(result, "red")).toBe(8);
+    expect(countOf(result, "white")).toBe(8);
+    expect(countOf(result, "black")).toBe(8);
+  });
+});
+
+describe("analog out", () => {
+  test("9264 voltage out wires a full module", () => {
+    const result = calculateWireCount(
+      formWith({
+        analogBanks: { aov: [analogBank("9264-vout", 16, 10)] },
+      })
+    );
+    expect(countOf(result, "red")).toBe(16);
+    expect(countOf(result, "black")).toBe(17);
+    expect(result.breakdown[0].configuration).toBe("Voltage out");
+  });
+
+  test("9266 current out wires a full module plus Vsup at 2x", () => {
+    const result = calculateWireCount(
+      formWith({
+        analogBanks: { aoi: [analogBank("9266-iout", 8, 10)] },
+      })
+    );
+    expect(cutQty(result, "red", "AO+", 10)).toBe(8);
+    expect(cutQty(result, "red", "Vsup", 20)).toBe(1);
+    expect(countOf(result, "black")).toBe(9);
+    expect(result.breakdown[0].configuration).toBe("Current out");
+  });
+});
+
+describe("TC", () => {
+  test("keeps Type K and Type E alloy separate from hookup red", () => {
+    const result = calculateWireCount(
+      formWith({
+        counts: { tc: "16", rtd: "8" },
+        tcSplit: { K: "8", E: "8" },
+        tcLengthGroups: {
+          K: [{ count: "8", lengthFt: "10" }],
+          E: [{ count: "8", lengthFt: "12" }],
+        },
+        lengthGroups: { rtd: [{ count: "8", lengthFt: "10" }] },
+      })
+    );
+    expect(result.valid).toBe(true);
+    expect(countOf(result, "tc-K-yellow")).toBe(8);
+    expect(countOf(result, "tc-E-red")).toBe(8);
+    expect(countOf(result, "red")).toBe(8);
+  });
+});
+
+describe("valve", () => {
+  test("0 valves skips valve wiring", () => {
+    const result = calculateWireCount(
+      formWith({
+        counts: { rtd: "8", valve: "0" },
+        lengthGroups: { rtd: [{ count: "8", lengthFt: "10" }] },
+      })
+    );
+    expect(result.valid).toBe(true);
+    expect(result.breakdown.find((item) => item.channelType === "valve")).toBe(
+      undefined
+    );
+  });
+
+  test("rejects a valve count that is not a multiple of 32", () => {
+    const result = calculateWireCount(valveForm(16));
+    expect(result.valid).toBe(false);
+    expect(result.errors.join(" ")).toMatch(/multiple of 32/);
+  });
+
+  test("32 valves fully wire one set", () => {
+    const result = calculateWireCount(valveForm(32));
+    expect(result.valid).toBe(true);
+    expect(cutQty(result, "red", "Valve+", 10)).toBe(32);
+    expect(cutQty(result, "purple", "Limit Open", 10)).toBe(32);
+    expect(cutQty(result, "red", "CMD", 6)).toBe(32);
+    expect(cutQty(result, "red", "Vsup", 12)).toBe(4);
+    expect(cutQty(result, "white", "Command feedback harness", 6)).toBe(37);
+    expect(cutQty(result, "white", "Limit harness", 6)).toBe(37);
+  });
+
+  test("64 and 96 valves fully wire two and three sets", () => {
+    const two = calculateWireCount(valveForm(64));
+    const three = calculateWireCount(valveForm(96));
+    expect(cutQty(two, "red", "CMD", 6)).toBe(64);
+    expect(cutQty(three, "white", "Limit harness", 6)).toBe(111);
+  });
+});
+
+describe("worked mixed example", () => {
+  test("matches hand arithmetic for a mixed two-box job", () => {
+    const result = calculateWireCount(
+      formWith({
+        counts: {
+          tc: "16",
+          rtd: "8",
+          loadCell: "4",
+          quarterStrain: "8",
+          valve: "32",
+        },
+        modules: { tc: "9213", quarterStrain: "9236" },
+        analogBanks: {
+          voltage: [
+            {
+              configId: "9202-diff",
+              count: "16",
+              lengthGroups: [
+                { count: "8", lengthFt: "10" },
+                { count: "8", lengthFt: "15" },
+              ],
+            },
+          ],
+          aoi: [analogBank("9266-iout", 8, 10)],
+          aov: [analogBank("9264-vout", 16, 10)],
+        },
+        tcSplit: { K: "8", E: "8" },
+        tcLengthGroups: {
+          K: [{ count: "8", lengthFt: "10" }],
+          E: [{ count: "8", lengthFt: "12" }],
+        },
+        lengthGroups: {
+          rtd: [{ count: "8", lengthFt: "8" }],
+          loadCell: [{ count: "4", lengthFt: "20" }],
+          quarterStrain: [{ count: "8", lengthFt: "6" }],
+          valve: [{ count: "32", lengthFt: "10" }],
+        },
+        limitLengthGroups: [{ count: "32", lengthFt: "10" }],
+        valveOptions: {
+          commandLengthFt: "6",
+          feedbackLengthFt: "6",
+          limitHarnessLengthFt: "6",
+        },
+        boxes: "2",
+      })
+    );
+    expect(result.valid).toBe(true);
+    expect(lengthOf(result, "tc-K-yellow")).toBe(80);
+    expect(lengthOf(result, "tc-E-purple")).toBe(96);
+    expect(lengthOf(result, "red")).toBe(
+      64 + 80 + 40 + 48 + 320 + 80 + 20 + 160 + 192 + 48
+    );
+    expect(lengthOf(result, "white")).toBe(
+      64 + 200 + 80 + 48 + 320 + 222 + 222
+    );
+    expect(lengthOf(result, "purple")).toBe(320);
+    expect(
+      result.byColor.find((row) => row.colorKey === "red").totalLengthAllBoxes
+    ).toBe(lengthOf(result, "red") * 2);
+  });
+});
+
+describe("split lengths and shared wires", () => {
+  test("shared Com uses the longest length on a mixed module", () => {
+    const result = calculateWireCount(
+      formWith({
+        analogBanks: {
+          voltage: [
+            {
+              configId: "9202-diff",
+              count: "16",
+              lengthGroups: [
+                { count: "8", lengthFt: "10" },
+                { count: "8", lengthFt: "15" },
+              ],
+            },
+          ],
+        },
+      })
+    );
+    expect(cutQty(result, "white", "AI+", 10)).toBe(8);
+    expect(cutQty(result, "black", "Com", 15)).toBe(4);
+  });
+});
+
+describe("box multiplier", () => {
+  test("multiplies wire counts and lengths for identical boxes", () => {
+    const result = calculateWireCount(
+      formWith({
+        counts: { rtd: "8" },
+        lengthGroups: { rtd: [{ count: "8", lengthFt: "10" }] },
+        boxes: "3",
+      })
+    );
+    const red = result.byColor.find((row) => row.colorKey === "red");
+    expect(red.wireCountPerBox).toBe(8);
+    expect(red.wireCountAllBoxes).toBe(24);
+    expect(red.totalLengthAllBoxes).toBe(240);
+  });
+});

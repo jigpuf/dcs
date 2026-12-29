@@ -479,7 +479,7 @@ export default [
             white: 0,
             green: 0,
             black: 0,
-            purple: 1 - 32,
+            purple: 32,
             brown: 0,
             blue: 0,
             orange: 0,

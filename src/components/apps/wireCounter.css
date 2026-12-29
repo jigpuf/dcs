@@ -1,0 +1,328 @@
+.wire-counter {
+  max-width: 960px;
+  color: #e6edf3;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.wire-counter *,
+.wire-counter *::before,
+.wire-counter *::after {
+  box-sizing: border-box;
+}
+
+.wire-counter h1,
+.wire-counter h2,
+.wire-counter h3 {
+  color: #e6edf3;
+  line-height: 1.3;
+}
+
+.wire-counter h1 {
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+
+.wire-counter p,
+.wire-counter li,
+.wire-counter label,
+.wire-counter legend {
+  color: #e6edf3;
+}
+
+.wire-counter-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 18px;
+  padding: 0;
+}
+
+.wire-counter-flow li {
+  list-style: none;
+  border: 1px solid #8aa0b5;
+  border-radius: 10px;
+  padding: 8px 10px;
+  min-height: 44px;
+  background: #243140;
+  color: #e6edf3;
+  flex: 1 1 140px;
+}
+
+.wire-counter-flow li.is-current {
+  background: lightblue;
+  color: #102030;
+  border-color: #7eb6d6;
+}
+
+.wire-counter-flow li.is-done {
+  background: #2f4a3a;
+  color: #e6edf3;
+}
+
+.wire-counter-flow li.is-skipped {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+.wire-counter-flow button {
+  width: 100%;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  padding: 0;
+}
+
+.wire-counter-panel {
+  background: #243140;
+  border: 1px solid #8aa0b5;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+.wire-counter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.wire-counter label,
+.wire-counter .wire-counter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 16px;
+}
+
+.wire-counter input,
+.wire-counter select,
+.wire-counter textarea {
+  min-height: 44px;
+  font-size: 16px;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #8aa0b5;
+  background: #f4f7fa;
+  color: #102030;
+  width: 100%;
+  max-width: 100%;
+}
+
+.wire-counter textarea {
+  min-height: 88px;
+}
+
+.wire-counter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.wire-counter-actions button,
+.wire-counter .wire-counter-inline button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  font-size: 16px;
+}
+
+.wire-counter-error {
+  background: #5a2424;
+  color: #fff;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.wire-counter-note {
+  background: #314152;
+  border-left: 4px solid #8bc388;
+  padding: 8px 10px;
+}
+
+.wire-counter-screen table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.wire-counter table {
+  width: 100%;
+  margin-top: 12px;
+  margin-bottom: 12px;
+  border-collapse: collapse;
+}
+
+.wire-counter th,
+.wire-counter td {
+  color: #1b1919;
+  word-break: break-word;
+}
+
+.wire-counter-bank {
+  border: 1px solid #8aa0b5;
+  border-radius: 8px;
+  padding: 10px;
+  margin: 10px 0;
+  display: grid;
+  gap: 10px;
+}
+
+.wire-counter-stepper {
+  display: grid;
+  grid-template-columns: 72px 1fr 72px;
+  gap: 8px;
+  align-items: center;
+}
+
+.wire-counter-stepper button {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.wire-counter-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.wire-counter-check input {
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+}
+
+.wire-counter-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: end;
+}
+
+.wire-counter-print {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .wire-counter-group {
+    grid-template-columns: 1fr;
+  }
+
+  body.wire-counter-open #side {
+    float: none;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+
+  body.wire-counter-open #side ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  body.wire-counter-open .wire-counter {
+    clear: both;
+    width: 100%;
+  }
+}
+
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 0.5in;
+  }
+
+  body.wire-counter-printing {
+    background: #fff !important;
+    color: #000 !important;
+    margin: 0 !important;
+  }
+
+  body.wire-counter-printing #side,
+  body.wire-counter-printing .buttons,
+  body.wire-counter-printing .main hr,
+  body.wire-counter-printing .wire-counter-screen {
+    display: none !important;
+  }
+
+  body.wire-counter-printing .wire-counter-print {
+    display: block !important;
+    color: #000;
+    background: #fff;
+  }
+
+  body.wire-counter-printing .wire-counter-print,
+  body.wire-counter-printing .wire-counter-print * {
+    color: #000 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  body.wire-counter-printing .wire-counter-print table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 14px;
+    page-break-inside: auto;
+  }
+
+  body.wire-counter-printing .wire-counter-print thead {
+    display: table-header-group;
+  }
+
+  body.wire-counter-printing .wire-counter-print tr,
+  body.wire-counter-printing .wire-counter-print td,
+  body.wire-counter-printing .wire-counter-print th {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  body.wire-counter-printing .wire-counter-print th,
+  body.wire-counter-printing .wire-counter-print td {
+    border: 1px solid #000;
+    padding: 2px 4px;
+    font-size: 10px;
+    text-align: left;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+
+  body.wire-counter-printing .wire-counter-print .wire-counter-done {
+    width: 28px;
+    text-align: center;
+  }
+
+  body.wire-counter-printing .wire-counter-print h1 {
+    font-size: 18px;
+    margin: 0 0 6px;
+  }
+
+  body.wire-counter-printing .wire-counter-print h2 {
+    font-size: 14px;
+    margin: 8px 0 4px;
+  }
+
+  body.wire-counter-printing .wire-counter-print p,
+  body.wire-counter-printing .wire-counter-print li {
+    font-size: 11px;
+    margin: 2px 0;
+  }
+
+  body.wire-counter-printing .wire-counter-print h1,
+  body.wire-counter-printing .wire-counter-print h2,
+  body.wire-counter-printing .wire-counter-print h3 {
+    color: #000 !important;
+    page-break-after: avoid;
+  }
+
+  body.wire-counter-printing .wire-counter-tick {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 1px solid #000;
+  }
+}
