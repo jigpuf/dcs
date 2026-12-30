@@ -197,6 +197,11 @@ const Links = () => {
       url: "https://www.thingiverse.com/",
     },
     {
+      name: "Octopart",
+      purpose: "Gives quantities of parts on different sites",
+      url: "https://octopart.com/",
+    },
+    {
       name: "Method Editor",
       purpose: "SVG Editor",
       url: "https://editor.method.ac/",
