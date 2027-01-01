@@ -303,6 +303,14 @@
   font-style: italic;
 }
 
+.training-prose img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  background: #fff;
+  margin: 8px 0 16px;
+}
+
 .training-pre {
   font-family: Consolas, "Courier New", monospace;
   font-size: 13px;

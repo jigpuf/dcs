@@ -1,4 +1,5 @@
 import React from 'react';
+import Fluke725MaDrawings from '../../tools/fluke725MaDrawings.js';
 
 const Pressure = () => {
     return (
@@ -40,11 +41,16 @@ const Pressure = () => {
               <tr><td></td><td>PLC</td><td></td><td></td><td></td><td>None</td></tr>
             </table>
           <h4>Circuit Diagram</h4>
+            2-wire 4 to 20mA pressure transducers are checked with the Fluke 725.
+            The same drawings are on Tools, Injection Meter.
+            <Fluke725MaDrawings headingTag="h4" />
           <h4>Mounting</h4>
         <h3>Configuration</h3>
           None
         <h3>Calibration</h3>
           Ambiatization Process:
+          Bench-check the transducer with Fluke 725 internal 24V loop power
+          (drawing under Circuit Diagram).
         <h3>Activation</h3>
           <li>MWL</li>
           <li>Scaling Config</li>
@@ -69,7 +75,11 @@ const Pressure = () => {
           <li>PLC</li>
         <h3>Troubleshooting</h3>
           Channel Checkout:<br />
+            Source or simulate 4 to 20mA into the DCS/PLC/DAQ input
+            (Source and Simulate drawings under Circuit Diagram).<br />
           Instrument Checkout:<br />
+            Measure the transducer on the bench or in the live loop
+            (Loop Power and In-Series drawings under Circuit Diagram).<br />
           Software Checkouts:<br />
       </div>
     );

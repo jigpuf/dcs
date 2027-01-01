@@ -5,6 +5,7 @@ import Placeholder from "../../utilities/placeholder.js";
 import Smart from "../instruments/smart.js";
 import Dumb from "../instruments/dumb.js";
 import Channels from "../controls/channels.js";
+import Fluke725MaDrawings from "./fluke725MaDrawings.js";
 
 const Injection = () => {
   const items = [
@@ -204,8 +205,10 @@ const Injection = () => {
         array={instruments}
         tableType="simpleColumn"
       />
+      <Fluke725MaDrawings ids={["source", "simulate"]} />
       <h2>Meter as Channel || (Check Instrument)</h2>
       <TableMaker head={tablesHead} array={channels} tableType="simpleColumn" />
+      <Fluke725MaDrawings ids={["loopPower", "measureSeries"]} />
 
       <ButtonMaker buttons={items} />
     </div>
