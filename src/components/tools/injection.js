@@ -2,14 +2,14 @@ import React from "react";
 import TableMaker from "../../utilities/tableMaker";
 import ButtonMaker from "../../utilities/buttonMaker.js";
 import Placeholder from "../../utilities/placeholder.js";
-import Smart from "../instruments/smart.js";
-import Dumb from "../instruments/dumb.js";
+import Control from "../instruments/control.js";
+import Sensing from "../instruments/sensing.js";
 import Channels from "../controls/channels.js";
 
 const Injection = () => {
   const items = [
-    { name: "Smart Instruments", slug: "smart", component: <Smart /> },
-    { name: "Dumb Instruments", slug: "dumb", component: <Dumb /> },
+    { name: "Control", slug: "control", component: <Control /> },
+    { name: "Sensing", slug: "sensing", component: <Sensing /> },
     { name: "Channels", slug: "channels", component: <Channels /> },
   ];
   const tablesHead = [
